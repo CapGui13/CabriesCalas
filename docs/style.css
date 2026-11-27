@@ -58,3 +58,15 @@
 @media (max-width:350px){.hero-copy{min-width:0}.hero{overflow:auto}.footer{font-size:10px}.footer button{padding-inline:3px}.footer a{white-space:normal}}
 @media (max-height:400px){.home .hero{min-height:160px}.hero-copy{overflow:auto}.pagehead{overflow:auto}.footer{padding-block:3px}}
 @media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important}.cal-day.event,.cal-day.special{border:2px solid ButtonText}.cal-day.special{border-style:dashed}.cal-day[aria-pressed=true]{outline:2px solid Highlight}.cal-day.closed{text-decoration:line-through}}
+
+/* V14 — retour de publication lisible et commandes administratives. */
+#admin-status{flex:1 0 100%;min-width:0;min-height:30px;padding:7px 10px;border-radius:6px;background:#E6ECE8;color:#164E63;font-size:13px;font-weight:600;line-height:1.35;order:-1}
+#admin-status[data-tone=success]{background:#DCEEE6;color:#164E63;border-left:4px solid #269B91}
+#admin-status[data-tone=warning]{background:#EAE5F3;color:#433878;border-left:4px solid #433878}
+#admin-status[data-tone=error]{background:#F9E7E1;color:#862F24;border-left:4px solid #862F24}
+#admin-status[data-tone=busy]{background:#EAE5F3;color:#433878}
+#admin-dialog .admin-footer .save{min-width:100px;font-weight:750}
+#admin-dialog .admin-footer button:disabled{opacity:.55;cursor:wait}
+#admin-dialog .admin-footer button{min-height:34px}
+#admin-dialog .event-edit,#admin-dialog .closure-edit{scroll-margin-block:12px}
+@media(max-height:450px){#admin-status{padding:4px 7px;min-height:0;font-size:12px}#admin-dialog .admin-footer button{min-height:27px}}
