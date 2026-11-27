@@ -101,3 +101,13 @@
  .home .hero p{font-size:11px;margin:5px 0}
  .home .hero .btn{font-size:10px;padding:5px 7px}
 }
+
+/* Accueil : panneau illustré validé, aux contours doux et à la scène complète. */
+.home .artwrap{padding:7px 5px 7px 1px;overflow:hidden}
+.home .art{width:auto;height:auto;max-width:100%;max-height:100%;border-radius:clamp(9px,1.4vw,20px);border:1px solid #269b9140;box-shadow:0 2px 9px #164e6312}
+@media(min-width:701px) and (min-height:501px){
+ .home .hero{grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);gap:10px}
+ .home .hero-copy{padding-right:clamp(8px,1.2vw,18px)}
+}
+@media(max-width:700px) and (min-height:501px){.home .artwrap{padding:3px 7px 5px}}
+@media(max-height:500px){.home .artwrap{padding:3px 4px}.home .art{border-radius:9px}}
