@@ -35,6 +35,12 @@ with sync_playwright() as p:
  assert page.evaluate("eventFor('2026-12-08').name")=='Ronde de France'
  assert page.evaluate("eventFor('2026-12-11').time")=='16h30'
  assert page.evaluate("eventFor('2027-05-01')") is None
+ page.evaluate("clubData.events.find(e=>e.date==='2026-12-11').cancel=true;selected='2026-12-11';month=dateOf('2026-12-01');renderMonth()")
+ assert 'Tournoi annulé' in page.locator('#day-event').text_content()
+ assert 'tournoi annulé' in page.locator('[data-date="2026-12-11"]').get_attribute('aria-label')
+ page.evaluate("clubData.events.find(e=>e.date==='2026-12-11').cancel=false;selected='2027-05-01';renderDay()")
+ assert 'Hors période' in page.locator('#day-event').text_content()
+ page.evaluate("selected='2026-12-11';renderMonth()")
  page.locator('[data-group="Calendrier"]').click()
  page.locator('#admin-events').get_by_role('button',name='+ Ajouter',exact=True).click()
  assert page.evaluate("document.activeElement.closest('.event-edit')!==null")
