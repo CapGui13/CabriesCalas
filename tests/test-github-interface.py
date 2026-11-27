@@ -36,7 +36,11 @@ with sync_playwright() as p:
  assert page.evaluate("eventFor('2026-12-11').time")=='16h30'
  assert page.evaluate("eventFor('2027-05-01')") is None
  page.locator('[data-group="Calendrier"]').click()
+ page.locator('#admin-events').get_by_role('button',name='+ Ajouter',exact=True).click()
+ assert page.evaluate("document.activeElement.closest('.event-edit')!==null")
+ page.locator('.event-edit').last.get_by_role('button',name='Retirer').click()
  page.get_by_role('button',name='+ Ajouter',exact=True).first.click()
+ assert page.evaluate("document.activeElement.closest('.closure-edit')!==null")
  closure=page.locator('.closure-edit').first
  closure.locator('input[type=date]').nth(0).fill('2026-12-07');closure.locator('input[type=date]').nth(1).fill('2026-12-11')
  page.locator('#admin-preview').click()
@@ -44,10 +48,17 @@ with sync_playwright() as p:
  assert '3 rendez-vous' in page.locator('#special-count').text_content()
  assert page.evaluate('testState.writes')==0
  page.locator('#preview-return').click();page.locator('.closure-edit button').click();page.locator('[data-group="Accueil"]').click()
- def edit(text):page.locator('#admin-fields textarea').nth(1).fill(text)
+ def edit(text):
+  page.locator('#admin-fields textarea').nth(1).fill(text)
+  assert page.locator('#admin-status').get_attribute('data-tone')=='warning'
  def publish():page.locator('#admin-save').click();page.wait_for_function("!document.querySelector('#admin-save').disabled")
- edit('Annonce V11 <img src=x onerror=alert(1)>');page.locator('#admin-preview').click();assert page.locator('#preview-bar').is_visible();assert 'Annonce V11' in page.locator('#home-special').inner_text();assert page.locator('#home-special img').count()==0;assert page.evaluate('testState.writes')==0;page.locator('#preview-return').click();publish();assert page.evaluate('testState.writes')==1;assert 'Commit enregistré' in page.locator('#admin-status').inner_text()
+ edit('Annonce V11 <img src=x onerror=alert(1)>');page.locator('#admin-preview').click();assert page.locator('#preview-bar').is_visible();assert 'Annonce V11' in page.locator('#home-special').inner_text();assert page.locator('#home-special img').count()==0;assert page.evaluate('testState.writes')==0;page.locator('#preview-return').click();publish();assert page.evaluate('testState.writes')==1;assert 'Commit enregistré' in page.locator('#admin-status').inner_text();assert page.locator('#admin-status').get_attribute('data-tone')=='success';assert page.locator('#admin-status').is_visible()
  edit('Brouillon après expiration');page.evaluate('testState.expired=true');publish();assert page.locator('#admin-reconnect').is_visible();assert page.evaluate('testState.writes')==1;page.locator('#admin-reconnect').click();page.evaluate('testState.expired=false');login('fake-valid');page.wait_for_function("!document.querySelector('#login-dialog').open");assert page.locator('#admin-fields textarea').nth(1).input_value()=='Brouillon après expiration';publish();assert page.evaluate('testState.writes')==2
  page.locator('[data-group="Historique"]').click();page.get_by_role('button',name='Charger',exact=True).last.click();page.wait_for_function("document.querySelector('#admin-group-title').textContent==='Accueil'");assert page.locator('#admin-fields textarea').nth(1).input_value()==initial['data']['news'];assert page.evaluate('testState.writes')==2;publish();assert page.evaluate('testState.writes')==3
- edit('Conflit à conserver');page.evaluate("testState.sha='e'.repeat(40)");publish();assert 'Conflit' in page.locator('#admin-status').inner_text();assert page.locator('#admin-fields textarea').nth(1).input_value()=='Conflit à conserver';assert page.evaluate('testState.writes')==3
+ edit('Conflit à conserver');page.evaluate("testState.sha='e'.repeat(40)");publish();assert 'Conflit' in page.locator('#admin-status').inner_text();assert page.locator('#admin-status').get_attribute('data-tone')=='error';assert page.locator('#admin-fields textarea').nth(1).input_value()=='Conflit à conserver';assert page.evaluate('testState.writes')==3
+ for width,height in [(390,844),(320,568),(844,390)]:
+  page.set_viewport_size({'width':width,'height':height})
+  assert page.locator('#admin-status').is_visible() and page.locator('#admin-save').is_visible()
+  assert page.evaluate("document.querySelector('#admin-dialog').scrollWidth<=document.querySelector('#admin-dialog').clientWidth+1")
+ page.set_viewport_size({'width':1440,'height':900})
  page.locator('#admin-logout').click();assert not page.locator('#admin-dialog').is_visible();assert page.evaluate('store.session().then(x=>x.authenticated)')==False;page.locator('#admin-open').click();assert page.locator('#login-dialog').is_visible();assert not errs,errs;print('Parcours navigateur GitHub simulé réussi : mauvais jeton, connexion, édition, aperçu sans écriture, publication, expiration/reconnexion, restauration, conflit, déconnexion.');b.close()
