@@ -1,0 +1,10 @@
+V11 — résultats réellement exécutés (Node.js v22.16.0, Chromium 144, Playwright Python).
+27/27 assertions modèle et API HTTP locale réelle.
+25/25 assertions qualité HTTP et métadonnées.
+26/26 assertions adaptateur GitHub (API simulée).
+7/7 assertions nouvelles de régression (validation, taille, déconnexion pendant une écriture, dépôt invalide).
+TOTAL : 85 assertions Node réussies.
+Parcours Chromium avec simulation GitHub : mauvais jeton, connexion, édition, aperçu sans écriture, publication, expiration/reconnexion, restauration, conflit, déconnexion. Vérification des quatre types de tournois, date hors programme et fermeture couvrant tournoi régulier et spécial.
+12 écrans/sous-écrans réellement distincts × 10 dimensions : 120 configurations, 0 débordement horizontal, 0 erreur JavaScript, 117 sans défilement interne selon le détecteur du test.
+Défilement interne : Découvrir le bridge (360×640 et 320×568), Accueil (320×568).
+Tests navigateur : fichiers injectés, API simulée, CSP script temporairement assouplie uniquement dans le banc de tests pour l’injection. Le navigateur a bloqué une navigation vers le serveur local (ERR_BLOCKED_BY_ADMINISTRATOR). Aucun test réel de bout en bout navigateur/HTTP, aucun test sur un dépôt distant, aucune mise en ligne. Les tests ne constituent pas une certification de sécurité ou d’accessibilité.

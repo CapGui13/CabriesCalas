@@ -1,0 +1,31 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json,subprocess
+import os
+root=Path(__file__).resolve().parents[1]/'docs'; default=json.loads(subprocess.check_output(['node','-e',f'console.log(JSON.stringify(require({json.dumps(str(root/"model.js"))}).ADMIN_DEFAULT))']))
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']); errs=[]; results=[]
+ for w,h in [(1440,900),(1280,720),(1024,768),(768,1024),(390,844),(360,640),(320,568),(844,390),(568,320),(320,900)]:
+  page=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce');page.on('pageerror',lambda e:errs.append(str(e)))
+  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
+  for name in ['model','config','github-store','store','navigation','admin']:
+   html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+ ("const BCC_CONFIG={mode:'local'};" if name=='config' else (root/(name+'.js')).read_text())+'</script>')
+  page.set_content(html);page.wait_for_function("!document.querySelector('#admin-open').disabled");assert not page.locator('#server-warning').is_visible()
+  for key in ['accueil','club/bureau','club/lieu','vie/cours','vie/speciaux','calendrier/mensuel','calendrier/regulier','calendrier/vendredi','decouvrir','rejoindre/adhesion','rejoindre/tarifs','contact']:
+   page.evaluate('(k)=>location.hash=k',key);page.wait_for_timeout(30)
+   d=page.evaluate('''()=>({page:document.querySelector('[data-page]:not([hidden])').dataset.page,wide:document.documentElement.scrollWidth>innerWidth,scroll:[...document.querySelectorAll('.page:not([hidden]),.page:not([hidden]) .richbody,.page:not([hidden]) .hero-copy,.page:not([hidden]) .hero')].some(e=>e.scrollHeight>e.clientHeight+2&&['auto','scroll'].includes(getComputedStyle(e).overflowY))})''')
+   assert d['page']==key.split('/')[0], (key,d);
+   if '/' in key: assert page.locator('[data-page="'+key.split('/')[0]+'"] [data-subpage="'+key.split('/')[1]+'"]').is_visible(),key
+   assert not d['wide'],(w,h,key,d);results.append((w,h,key,d['scroll']))
+  if w==1440:
+   page.locator('[data-tab=accueil]').focus();page.keyboard.press('Enter');page.wait_for_timeout(40);assert page.evaluate("document.activeElement.tagName")=='H1';page.evaluate('document.activeElement.blur()');
+   if os.environ.get('BCC_SCREENSHOTS'): page.screenshot(path=str(Path(os.environ['BCC_SCREENSHOTS'])/'cabries-v9-accueil.png'))
+   page.locator('#skip-content').focus();page.keyboard.press('Enter');assert page.evaluate('document.activeElement.id')=='main'
+   page.locator('[data-tab=calendrier]').click();page.wait_for_timeout(40);first=page.locator('.cal-day').first;first.focus();page.keyboard.press('ArrowRight');assert page.evaluate('document.activeElement.dataset.date')!=first.get_attribute('data-date');page.keyboard.press('Enter');assert page.locator('.cal-day[aria-pressed=true]').count()==1
+   page.locator('#legal-open').click();assert page.locator('#legal-dialog').is_visible();page.keyboard.press('Escape');assert not page.locator('#legal-dialog').is_visible()
+  if w==390:
+   page.locator('[data-tab=accueil]').click();page.wait_for_timeout(40);page.screenshot(path=str(Path(os.environ['BCC_SCREENSHOTS'])/'cabries-v9-mobile.png')) if os.environ.get('BCC_SCREENSHOTS') else None
+  page.close()
+ assert not errs,errs
+ print('Configurations:',len(results),'défilement interne détecté:',sum(x[3] for x in results),'erreurs JS:',len(errs));print('Avec défilement:',[x[:3] for x in results if x[3]])
+ b.close()
