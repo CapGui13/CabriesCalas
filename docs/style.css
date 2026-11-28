@@ -268,4 +268,4 @@
 .header-logos .brand img{transform:scale(var(--club-logo-scale,1));transform-origin:left center}
 
 /* Agrandir proportionnellement le menu dans l'espace disponible, sans changer le bandeau. */
-@media(min-width:1181px) and (min-height:501px){.top>nav{transform:scale(var(--header-nav-scale,1));transform-origin:right center}}
+@media(min-width:1181px) and (min-height:501px){.top>nav{transform:translateY(var(--header-nav-offset,0px)) scale(var(--header-nav-scale,1));transform-origin:right center}}
