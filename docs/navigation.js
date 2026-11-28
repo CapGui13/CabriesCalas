@@ -18,11 +18,22 @@ function clubLogoGeometry(brand,group,header,nav){
  const delta=brand.height>0?Math.max(0,Math.min(vertical*2*brand.width/brand.height,horizontal)):0;
  return {scale:brand.width>0?1+delta/brand.width:1,delta};
 }
+function headerNavScale(nav,header,committeeRight,enabled){
+ if(!enabled||nav.width<=0||nav.height<=0)return 1;
+ const horizontal=(nav.right-committeeRight-24)/nav.width;
+ const vertical=2*Math.min((nav.top+nav.bottom)/2-header.top-5,header.bottom-6-(nav.top+nav.bottom)/2)/nav.height;
+ return Math.max(1,Math.min(1.30,horizontal,vertical));
+}
 function fitClubLogo(){
  const group=document.querySelector('.header-logos'),brand=group.querySelector('.brand'),header=group.closest('.top'),nav=header.querySelector('nav');
- const {scale,delta}=clubLogoGeometry(brand.getBoundingClientRect(),group.getBoundingClientRect(),header.getBoundingClientRect(),nav.getBoundingClientRect());
+ nav.style.setProperty('--header-nav-scale','1');
+ const navRect=nav.getBoundingClientRect(),headerRect=header.getBoundingClientRect(),groupRect=group.getBoundingClientRect();
+ const {scale,delta}=clubLogoGeometry(brand.getBoundingClientRect(),groupRect,headerRect,navRect);
  group.style.setProperty('--club-logo-scale',String(scale));
  group.style.setProperty('--club-logo-delta',delta+'px');
+ const committeeRight=group.querySelector('.committee-brand').getBoundingClientRect().right;
+ const navScale=headerNavScale(navRect,headerRect,committeeRight,matchMedia('(min-width:1181px) and (min-height:501px)').matches);
+ nav.style.setProperty('--header-nav-scale',String(navScale));
 }
 fitClubLogo();
 window.addEventListener('resize',fitClubLogo);
