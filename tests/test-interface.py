@@ -17,7 +17,7 @@ with sync_playwright() as p:
   for key in ['accueil','club','vie','calendrier','rejoindre','accueil/contact','club/bureau','club/lieu','vie/cours','vie/speciaux','calendrier/mensuel','calendrier/regulier','calendrier/vendredi','decouvrir','rejoindre/adhesion','rejoindre/tarifs','contact']:
    page.evaluate('(k)=>location.hash=k',key);page.wait_for_timeout(30)
    d=page.evaluate('''()=>({page:document.querySelector('[data-page]:not([hidden])').dataset.page,wide:document.documentElement.scrollWidth>innerWidth,scroll:[...document.querySelectorAll('.page:not([hidden]),.page:not([hidden]) .richbody,.page:not([hidden]) .hero-copy,.page:not([hidden]) .hero')].some(e=>e.scrollHeight>e.clientHeight+2&&['auto','scroll'].includes(getComputedStyle(e).overflowY))})''')
-   expected={'decouvrir':'vie','contact':'accueil'}.get(key,key.split('/')[0]);assert d['page']==expected,(key,d);
+   expected={'decouvrir':'vie','contact':'accueil'}.get(key,key.split('/')[0]);assert d['page']==expected,(key,d);assert page.title()=='Bridge Club de Cabriès-Calas',(key,page.title());
    assert page.locator('[data-sub], [data-subpage]').count()==0
    assert not d['wide'],(w,h,key,d);results.append((w,h,key,d['scroll']))
   if w==1440:
