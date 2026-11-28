@@ -312,7 +312,7 @@
 }
 @media(max-width:700px),(max-height:500px){.club-gallery-thumb{display:block;width:100%;min-width:0}}
 
-/* Bandeaux intérieurs : titre seul, symbole entier et espace rendu au contenu. */
+/* Bandeaux intérieurs : titre seul, grand symbole volontairement coupé en bas. */
 .rich.flat .pagehead{
  --pagehead-height:clamp(88px,13vh,132px);
  min-height:var(--pagehead-height);padding:12px clamp(18px,3vw,44px);
@@ -320,12 +320,13 @@
 }
 .rich.flat .pagehead h1{max-width:78%;overflow-wrap:anywhere}
 .rich.flat .pagehead .watermark{
- font-size:calc(var(--pagehead-height) * .95);line-height:1;right:5%;
- top:50%;transform:translateY(-50%) rotate(-12deg);pointer-events:none
+ font-size:clamp(150px,28vh,330px);line-height:1;right:5%;
+ top:0;transform:translateY(-12%) rotate(-12deg);pointer-events:none
 }
 @media(max-width:700px),(max-height:500px){
  .rich.flat .pagehead{--pagehead-height:clamp(60px,11vh,80px);padding:8px 14px}
  .rich.flat .pagehead h1{max-width:80%}
+ .rich.flat .pagehead .watermark{font-size:clamp(100px,20vh,140px)}
 }
 /* Les panneaux utilisent la hauteur gagnée ; le défilement reste disponible si nécessaire. */
 @media(min-width:701px) and (min-height:501px){
