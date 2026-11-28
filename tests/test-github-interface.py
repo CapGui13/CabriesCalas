@@ -18,7 +18,7 @@ window.fetch=async (url,o={})=>{
  return response(url.endsWith('d'.repeat(40))?file(TEST_INITIAL,'a'.repeat(40)):file(s.record,s.sha));
 };
 '''.replace('__INITIAL__',json.dumps(initial,ensure_ascii=False))
-html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-club-compact">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
+html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-titres-tarifs">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
 for name in ['model','config','github-store','store','navigation','admin']:
  source="const BCC_CONFIG={mode:'github',owner:'test-owner',repo:'test-club',branch:'main',path:'docs/data.json'};" if name=='config' else (root/(name+'.js')).read_text()
  html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+source+'</script>')
@@ -28,7 +28,7 @@ with sync_playwright() as p:
  def login(token):
   page.locator('#admin-password').fill(token);page.locator('#login-submit').click()
  login('wrong');page.wait_for_function("document.querySelector('#login-status').textContent.includes('invalide')");assert page.locator('#login-dialog').is_visible();login('fake-valid');page.locator('#admin-dialog').wait_for(state='visible');assert 'GitHub Pages' in page.locator('#admin-mode').inner_text()
- assert page.locator('#admin-nav button').all_text_contents()==['Accueil','Le club','Vie du club','Calendrier','Nous rejoindre','Historique']
+ assert page.locator('#admin-nav button').all_text_contents()==['Accueil','Le club','Vie du club','Calendrier','Tarifs','Historique']
  assert page.locator('#admin-fields input[type=email]').count()==1
  assert page.locator('#admin-fields input[type=tel]').count()==1
  assert page.locator('[data-page=rejoindre] .watermark').text_content()=='♣'
