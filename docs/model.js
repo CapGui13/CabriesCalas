@@ -14,11 +14,6 @@ const ADMIN_GROUPS={
   ],
   "Le club": [
     {
-      "key": "intro",
-      "label": "Présentation du club",
-      "kind": "textarea"
-    },
-    {
       "key": "president",
       "label": "Président",
       "kind": "text"
@@ -123,7 +118,7 @@ const ADMIN_GROUPS={
       "kind": "text"
     }
   ],
-  "Nous rejoindre": [
+  "Tarifs": [
     {
       "key": "cotisation",
       "label": "Cotisation club",
