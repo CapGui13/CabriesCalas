@@ -208,3 +208,29 @@
  .top nav .nav-contact{min-width:0}
  .top nav .nav-admin{font-size:13px;top:calc(100% + 5px);padding:3px 4px}
 }
+
+/* Contact regroupé dans le texte d'accueil, administration toujours en haut à droite. */
+.top nav{position:relative}
+.top nav>.nav-admin{top:auto;bottom:-5px;right:4px;left:auto;transform:none}
+.home .hero-copy{max-height:100%;overflow:auto;justify-content:safe center;padding-block:clamp(8px,1.5vh,22px)}
+.home .hero h1{font-size:clamp(28px,min(3.8vw,5.8vh),57px)}
+.home .hero-copy>p{margin:clamp(6px,1.2vh,14px) 0}
+.home-contact{margin-top:clamp(8px,1.7vh,20px);padding-top:clamp(7px,1.2vh,14px);border-top:1px solid var(--line);min-width:0}
+.home-contact h2{font-size:clamp(20px,2vw,27px);letter-spacing:-.02em;margin-bottom:5px}
+.home-contact-details{display:grid;gap:3px;align-items:start;font-size:clamp(12px,1.05vw,15px);line-height:1.35}
+.home-contact .contactvalue{font-size:inherit;justify-self:start;max-width:100%}
+.home .hero .home-contact p{font-size:inherit;line-height:1.35;margin:0;max-width:none}
+.home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-size:.88em;color:var(--muted)}
+.home .home-contact .maplink{background:none;color:var(--blue);font-size:inherit;justify-self:start}
+.home .home-contact .legal-contact{margin-top:4px;padding:2px 0;font-size:11px}
+@media(max-width:700px) and (min-height:501px){
+ .top nav>.nav-admin{bottom:-2px}
+ .home .hero{grid-template-rows:auto minmax(100px,1fr)}
+ .home .hero-copy{max-height:none;overflow:visible;padding:10px 12px}
+ .home .hero h1{font-size:clamp(25px,7vw,34px)}
+}
+@media(max-height:500px){
+ .top nav>.nav-admin{bottom:0}
+ .home .hero h1{font-size:clamp(22px,4.7vh,32px)}
+ .home .hero-copy{padding:7px;align-self:stretch}
+}
