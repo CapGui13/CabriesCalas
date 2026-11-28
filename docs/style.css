@@ -160,3 +160,35 @@
  .interior.rich .panel{justify-content:safe center}
  .interior[data-page=decouvrir] .panel h2{font-size:clamp(26px,2.4vw,36px);text-wrap:balance}
 }
+
+/* Navigation simplifiée et rubriques réunies */
+.shell{grid-template-rows:auto minmax(0,1fr);padding-bottom:clamp(10px,2vh,20px)}
+.nav-contact{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0}
+.nav-contact a{width:100%;text-align:center}.nav-admin{font-size:11px;line-height:1.15;padding:3px 5px}
+.legal-contact{align-self:flex-start;font-size:12px;margin-top:auto;text-align:left}
+#server-warning:not([hidden]){position:fixed;bottom:8px;right:8px;z-index:10;background:var(--paper);border:1px solid var(--line);padding:6px 10px;border-radius:6px;font-size:12px}
+.rich.flat{grid-template-rows:auto minmax(0,1fr)}
+.rich.flat .flat-content{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-template-rows:minmax(min-content,1fr);grid-auto-rows:auto;align-items:stretch}
+.rich.flat[data-page=club] .flat-content{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rich.flat .panel{min-height:0;overflow:visible}
+.panel-part{display:flex;flex-direction:column;gap:clamp(6px,1vh,12px);padding-top:clamp(8px,1.4vh,15px);border-top:1px solid var(--line)}
+.panel-part h3{font:650 clamp(15px,1.5vw,20px)/1.2 system-ui,sans-serif;color:var(--purple);margin:0}
+.rich.flat[data-page=calendrier] .flat-content{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.rich.flat .month-panel{min-height:0;overflow:visible;gap:8px}
+.rich.flat .month-grid{min-height:210px;grid-template-rows:auto repeat(var(--weeks,6),minmax(27px,1fr))}
+.rich.flat .day-panel{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;box-shadow:none;justify-content:flex-start}
+.rich.flat .day-panel .eyebrow{display:none}.rich.flat .day-panel h2{font-size:20px}.rich.flat .day-event-name{font-size:15px}.rich.flat .day-event-time{font:650 17px/1.2 system-ui,sans-serif;margin-top:2px}.rich.flat .today-btn{font-size:12px;min-height:27px;padding:4px 8px;max-width:none}
+.kind-regular{--event-bg:#d5eee9;--event-ink:#135d55;--event-border:#269b91}
+.kind-voyage{--event-bg:#f7e5bc;--event-ink:#78500b;--event-border:#b17a1b}
+.kind-octopus{--event-bg:#dbe8f4;--event-ink:#164e63;--event-border:#4778a2}
+.kind-roy{--event-bg:#e9dff5;--event-ink:#433878;--event-border:#8064a8}
+.kind-special{--event-bg:#f5dcd7;--event-ink:#853e33;--event-border:#bd6755}
+.cal-day:is(.event,.special){background:var(--event-bg);color:var(--event-ink);border-color:var(--event-border)}
+.cal-day:is(.event,.special) .dot,.cal-legend span i{background:var(--event-border)}
+.cal-day:is(.event,.special)[aria-pressed=true]{background:var(--event-bg);color:var(--event-ink);border:2px solid var(--event-ink);outline:2px solid var(--blue);outline-offset:1px}
+.cal-legend span{display:inline-flex;align-items:center;gap:4px}
+.tournament-label{color:var(--event-ink)!important;display:inline-flex;align-items:center;gap:6px}
+.tournament-label:before{content:'';width:9px;height:9px;flex:none;border-radius:50%;background:var(--event-border)}
+@media(max-width:700px){.rich.flat .flat-content,.rich.flat[data-page=club] .flat-content,.rich.flat[data-page=calendrier] .flat-content{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:min-content}.nav-contact{min-height:28px}.nav-admin{font-size:10px}.rich.flat .month-grid{min-height:175px}}
+@media(min-width:701px) and (max-width:1000px){.rich.flat[data-page=club] .panel{padding:12px}.rich.flat[data-page=club] .facts>div{flex-wrap:wrap}.rich.flat[data-page=club] .facts dd{text-align:left}}
+@media(forced-colors:active){.cal-day:is(.event,.special)[aria-pressed=true]{outline:2px solid Highlight}.tournament-label:before,.cal-legend span i{border:1px solid ButtonText}}
