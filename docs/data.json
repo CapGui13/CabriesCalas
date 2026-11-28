@@ -1,7 +1,7 @@
 {
   "version": 1,
   "data": {
-    "hero": "Tous les lundis, mardis et jeudis à {horaire}.",
+    "hero": "Le club organise des tournois les lundis, mardis et jeudis à {horaire}.",
     "intro": "Un club de proximité, entre Aix-en-Provence et Marseille.",
     "president": "Pascal Wolff",
     "vice": "Véronique Fouchet",

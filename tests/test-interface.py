@@ -7,7 +7,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']); errs=[]; results=[]
  for w,h in [(1440,900),(1280,720),(1024,768),(768,1024),(390,844),(360,640),(320,568),(844,390),(568,320),(320,900)]:
   page=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce');page.on('pageerror',lambda e:errs.append(str(e)))
-  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
+  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-compact">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
   for name in ['model','config','github-store','store','navigation','admin']:
    html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+ ("const BCC_CONFIG={mode:'local'};" if name=='config' else (root/(name+'.js')).read_text())+'</script>')
   page.set_content(html);page.wait_for_function("!document.querySelector('#admin-open').disabled");assert not page.locator('#server-warning').is_visible()
@@ -23,7 +23,7 @@ with sync_playwright() as p:
    page.locator('#skip-content').focus();page.keyboard.press('Enter');assert page.evaluate('document.activeElement.id')=='main'
    page.locator('[data-tab=calendrier]').click();page.wait_for_timeout(40);first=page.locator('.cal-day').first;first.focus();page.keyboard.press('ArrowRight');assert page.evaluate('document.activeElement.dataset.date')!=first.get_attribute('data-date');page.keyboard.press('Enter');assert page.locator('.cal-day[aria-pressed=true]').count()==1
    page.evaluate("state=upcoming(); if(state.next){selected=end;month=dateOf(end);month.setUTCDate(1);renderMonth()}");page.locator('[data-tab=accueil]').click();page.wait_for_timeout(40);page.locator('#home-next').click();page.wait_for_timeout(40);assert page.evaluate("!state.next||selected===state.next.k")
-   assert page.locator('#legal-open').count()==0;assert page.locator('.home h1 em').inner_text()=='Tous les lundis, mardis et jeudis à 14 h 15.';page.evaluate("location.hash='mentions-legales'");page.locator('#legal-dialog').wait_for(state='visible');page.keyboard.press('Escape');assert not page.locator('#legal-dialog').is_visible()
+   assert page.locator('#legal-open').count()==0;assert page.locator('.home h1 em').inner_text()=="Le club organise des tournois les lundis, mardis et jeudis à 14 h 15.";page.evaluate("location.hash='mentions-legales'");page.locator('#legal-dialog').wait_for(state='visible');page.keyboard.press('Escape');assert not page.locator('#legal-dialog').is_visible()
   if w==390:
    page.locator('[data-tab=accueil]').click();page.wait_for_timeout(40);page.screenshot(path=str(Path(os.environ['BCC_SCREENSHOTS'])/'cabries-v9-mobile.png')) if os.environ.get('BCC_SCREENSHOTS') else None
   page.close()
