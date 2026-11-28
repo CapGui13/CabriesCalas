@@ -7,7 +7,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']); errs=[]; results=[]
  for w,h in [(1440,900),(1280,720),(1024,768),(768,1024),(390,844),(360,640),(320,568),(844,390),(568,320),(320,900)]:
   page=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce');page.on('pageerror',lambda e:errs.append(str(e)))
-  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-club-deux-blocs">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
+  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-club-galerie">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
   for name in ['model','config','github-store','store','navigation','admin']:
    html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+ ("const BCC_CONFIG={mode:'local'};" if name=='config' else (root/(name+'.js')).read_text())+'</script>')
   page.set_content(html);page.wait_for_function("!document.querySelector('#admin-open').disabled");assert not page.locator('#server-warning').is_visible();assert page.locator('.header-logos .committee-brand').count()==1;assert page.locator('.header-logos .brand img').get_attribute('src')=='./logo-hd.png';assert page.locator('.committee-brand img').get_attribute('src')=='./logo-comite-provence.png';assert page.locator('.header-logos .brand').evaluate("el=>!el.closest('a') && !el.querySelector('a') && el.tabIndex===-1");assert page.locator('.committee-brand').get_attribute('href')=='https://www.bridgecomitedeprovence.com/';assert page.locator('.committee-brand').evaluate("""el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);const m=new DOMMatrixReadOnly(s.transform);const [x,y]=s.transformOrigin.split(' ').map(parseFloat);return Math.abs(m.e+24-(parseFloat(s.getPropertyValue('--club-logo-delta'))||0))<.001 && Math.abs(m.a-.75)<.001 && Math.abs(m.d-.75)<.001 && Math.abs(x-el.offsetWidth)<1 && Math.abs(y)<1 && Math.abs(r.width-el.offsetWidth*.75)<1}""")
@@ -25,6 +25,15 @@ with sync_playwright() as p:
     assert page.locator('.club-administration #club-documents-title').count()==1
     assert page.locator('.club-venue [data-edit=lieu]').inner_text()==default['lieu']
     assert page.locator('.club-venue [data-edit=histoire]').inner_text()==default['histoire']
+    assert page.locator('.club-gallery img').count()==2
+    assert page.locator('.club-gallery img').evaluate_all("els=>els.map(e=>e.getAttribute('src'))")==['./plan-trebillane.png','./photo-trebillane.png']
+    if key=='club':
+     for image_link in page.locator('.club-gallery-item').all():
+      image_link.click()
+      assert page.locator('#club-image-dialog').is_visible()
+      assert page.locator('#club-image-title').inner_text()==image_link.get_attribute('data-gallery-title')
+      page.keyboard.press('Escape')
+      assert not page.locator('#club-image-dialog').is_visible()
    assert page.locator('[data-sub], [data-subpage]').count()==0
    assert not d['wide'],(w,h,key,d);results.append((w,h,key,d['scroll']))
   if w==1440:

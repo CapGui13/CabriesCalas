@@ -49,3 +49,20 @@ if(typeof ResizeObserver==='function'){
  for(const element of document.querySelectorAll('.top,.header-logos,.top nav,.header-logos .brand'))logoObserver.observe(element);
 }
 document.fonts?.ready.then(fitClubLogo);
+
+/* Galerie du club : ouverture au clic et fermeture native au clavier. */
+const clubImageDialog=document.getElementById('club-image-dialog');
+const clubImageFull=document.getElementById('club-image-full');
+const clubImageTitle=document.getElementById('club-image-title');
+for(const link of document.querySelectorAll('.club-gallery-item')){
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||typeof clubImageDialog.showModal!=='function')return;
+  e.preventDefault();
+  clubImageTitle.textContent=link.dataset.galleryTitle;
+  clubImageFull.alt=link.querySelector('img').alt;
+  clubImageFull.src=link.href;
+  clubImageDialog.showModal();
+ });
+}
+document.getElementById('club-image-close').addEventListener('click',()=>clubImageDialog.close());
+clubImageDialog.addEventListener('click',e=>{if(e.target!==clubImageDialog)return;const r=clubImageDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)clubImageDialog.close();});

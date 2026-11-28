@@ -278,3 +278,16 @@
 .rich.flat[data-page=club] .club-venue p{max-width:none}
 .club-access-links{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
 @media(min-width:701px) and (max-height:650px){.rich.flat[data-page=club] .club-administration .facts>div{padding-block:3px}.club-section-divider{margin:3px 0}.club-block{gap:4px}}
+
+/* Illustrations de la Trébillane : plan et photo accessibles en grand. */
+.club-gallery{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(8px,1.3vw,16px);min-width:0}
+.club-gallery-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;color:var(--blue);font-size:clamp(11px,1vw,14px);font-weight:650;text-align:center}
+.club-gallery-item img{display:block;width:100%;height:clamp(130px,24vh,240px);object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 6px #164e6310}
+.club-gallery-item:hover img{border-color:var(--teal);box-shadow:0 3px 10px #164e6320}
+.club-image-dialog{border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:clamp(10px,2vw,24px);width:max-content;max-width:95vw;max-height:94dvh;overflow:auto;box-shadow:0 18px 60px #102e4266}
+.club-image-dialog::backdrop{background:#102e42b5;backdrop-filter:blur(3px)}
+.club-image-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.club-image-head h2{color:var(--blue);font-size:clamp(20px,3vw,30px)}
+.club-image-head button{flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:6px;color:var(--blue);background:var(--cream);font:650 13px system-ui,sans-serif;cursor:pointer}
+.club-image-dialog img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(94dvh - 100px);object-fit:contain;margin:auto}
+@media(max-width:700px){.club-gallery-item img{height:clamp(100px,24vw,180px)}.club-gallery{gap:7px}}
