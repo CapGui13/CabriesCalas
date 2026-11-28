@@ -11,11 +11,11 @@ with sync_playwright() as p:
   for name in ['model','config','github-store','store','navigation','admin']:
    html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+ ("const BCC_CONFIG={mode:'local'};" if name=='config' else (root/(name+'.js')).read_text())+'</script>')
   page.set_content(html);page.wait_for_function("!document.querySelector('#admin-open').disabled");assert not page.locator('#server-warning').is_visible()
-  for key in ['accueil','club/bureau','club/lieu','vie/cours','vie/speciaux','calendrier/mensuel','calendrier/regulier','calendrier/vendredi','decouvrir','rejoindre/adhesion','rejoindre/tarifs','contact']:
+  for key in ['accueil','club','vie','calendrier','rejoindre','accueil/contact','club/bureau','club/lieu','vie/cours','vie/speciaux','calendrier/mensuel','calendrier/regulier','calendrier/vendredi','decouvrir','rejoindre/adhesion','rejoindre/tarifs','contact']:
    page.evaluate('(k)=>location.hash=k',key);page.wait_for_timeout(30)
    d=page.evaluate('''()=>({page:document.querySelector('[data-page]:not([hidden])').dataset.page,wide:document.documentElement.scrollWidth>innerWidth,scroll:[...document.querySelectorAll('.page:not([hidden]),.page:not([hidden]) .richbody,.page:not([hidden]) .hero-copy,.page:not([hidden]) .hero')].some(e=>e.scrollHeight>e.clientHeight+2&&['auto','scroll'].includes(getComputedStyle(e).overflowY))})''')
-   assert d['page']==key.split('/')[0], (key,d);
-   if '/' in key: assert page.locator('[data-page="'+key.split('/')[0]+'"] [data-subpage="'+key.split('/')[1]+'"]').is_visible(),key
+   expected={'decouvrir':'vie','contact':'accueil'}.get(key,key.split('/')[0]);assert d['page']==expected,(key,d);
+   assert page.locator('[data-sub], [data-subpage]').count()==0
    assert not d['wide'],(w,h,key,d);results.append((w,h,key,d['scroll']))
   if w==1440:
    page.locator('[data-tab=accueil]').focus();page.keyboard.press('Enter');page.wait_for_timeout(40);assert page.evaluate("document.activeElement.tagName")=='H1';page.evaluate('document.activeElement.blur()');

@@ -28,6 +28,10 @@ with sync_playwright() as p:
  def login(token):
   page.locator('#admin-password').fill(token);page.locator('#login-submit').click()
  login('wrong');page.wait_for_function("document.querySelector('#login-status').textContent.includes('invalide')");assert page.locator('#login-dialog').is_visible();login('fake-valid');page.locator('#admin-dialog').wait_for(state='visible');assert 'GitHub Pages' in page.locator('#admin-mode').inner_text()
+ assert page.locator('#admin-nav button').all_text_contents()==['Accueil','Le club','Vie du club','Calendrier','Nous rejoindre','Historique']
+ assert page.locator('#admin-fields input[type=email]').count()==1
+ assert page.locator('#admin-fields input[type=tel]').count()==1
+ assert page.locator('[data-page=rejoindre] .watermark').text_content()=='♣'
  # Vérifier les règles des rendez-vous à partir du programme connu, indépendamment de la date système.
  assert page.evaluate("eventFor('2026-12-07').name")=='Trophée du Voyage'
  assert page.evaluate("eventFor('2026-12-14').name")=='Octopus'

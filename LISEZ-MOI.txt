@@ -1,5 +1,5 @@
-BRIDGE CLUB DE CABRIÈS-CALAS — V11 / GITHUB PAGES
-Aucune publication effectuée. Deux modes, une seule interface et un seul modèle de données.
+BRIDGE CLUB DE CABRIÈS-CALAS — GITHUB PAGES
+Site de préproduction. Deux modes, une seule interface et un seul modèle de données.
 
 1. ESSAYER LOCALEMENT (Windows)
 Extraire le ZIP. Node.js 18+ requis. Double-cliquer sur LANCER-WINDOWS.bat.
@@ -20,13 +20,13 @@ La V11 conserve volontairement noindex/nofollow dans index.html : retirer au mom
 3. ADMINISTRATION EN LIGNE
 Chaque responsable doit disposer de son propre compte GitHub autorisé à écrire dans le dépôt et d'un jeton fine-grained avec expiration, limité au seul dépôt et permissions Contents: Read and write (Metadata: Read automatique).
 Créer le jeton via Settings > Developer settings > Personal access tokens > Fine-grained tokens. Ne jamais le partager ni le coller dans le code ou les réglages publics. Le compte doit avoir effectivement accès en écriture et la branche doit autoriser les mises à jour directes du fichier ; certaines règles de protection ou approbations peuvent bloquer les écritures. L'accès en écriture via Contents porte sur le dépôt, pas uniquement sur data.json ; d'où le dépôt dédié. GitHub peut refuser un jeton pourtant associé à un compte collaborateur si ses droits sont insuffisants.
-Cliquer sur Administration, saisir le jeton, modifier, prévisualiser, puis Publier. Le jeton reste seulement dans la mémoire de l'onglet et est effacé à la déconnexion/fermeture/rechargement ; une nouvelle saisie sera alors nécessaire. La saisie se fait sur le site HTTPS de confiance, pas ailleurs. La validation des permissions GitHub est la vraie protection, aucun mot de passe frontend.
+Cliquer sur Administration, saisir le jeton, modifier, prévisualiser, puis Publier. Par défaut, le jeton reste dans la mémoire de l'onglet. Sur un ordinateur personnel, cocher « Se souvenir de moi sur cet ordinateur » conserve le jeton dans le stockage local du navigateur ; la déconnexion l’efface. La saisie se fait sur le site HTTPS de confiance, pas ailleurs. La validation des permissions GitHub est la vraie protection, aucun mot de passe frontend.
 Chaque publication crée un commit du fichier docs/data.json. Le SHA du fichier empêche d'écraser une modification concurrente ; si conflit, exporter le brouillon, fermer/rouvrir le panneau, vérifier et rapprocher les modifications. Ne pas réimporter aveuglément un ancien brouillon.
 Les visiteurs lisent le fichier JSON publié par Pages, sans jeton. L'administrateur lit la dernière version de main via l'API GitHub. Un commit réussi n'implique pas que Pages est déjà actualisé : attendre le déploiement, vérifier son statut et actualiser la page. Si la réponse réseau est ambiguë, vérifier le commit avant de retenter.
 L'historique affiche les 30 derniers commits du fichier. Charger une ancienne version dans le brouillon puis Publier crée un nouveau commit, sans effacer l'historique. Export JSON disponible à tout moment. Le contenu et ses anciennes versions sont publics : aucune information confidentielle, aucun secret, aucune donnée privée à y enregistrer.
 
 4. CONTENUS ET VÉRIFICATIONS
-Tarifs XX €, créneaux des cours et exemples de thèmes provisoires. Confirmer les informations avant mise en ligne. L'interface V9, les transitions, le calendrier, le responsive, les fermetures, les annonces programmées et les outils d'édition sont conservés.
+Tarifs de l’ancienne saison et créneaux des cours provisoires. Confirmer les informations avant mise en ligne. L'interface V9, les transitions, le calendrier, le responsive, les fermetures, les annonces programmées et les outils d'édition sont conservés.
 Tests : node tests/test-api.cjs ; node tests/test-quality.cjs ; node tests/test-github.cjs ; node tests/test-regressions.cjs.
 Tests navigateur (Python/Playwright et Chromium) : python tests/test-interface.py ; python tests/test-github-interface.py. Facultatif CHROMIUM_PATH.
 Les tests GitHub utilisent exclusivement une simulation, sans jeton réel et sans contact avec un dépôt. Le navigateur est testé en injectant les fichiers du site et une API simulée. La liaison réelle avec GitHub, les règles de branche, les permissions et la publication Pages devront être vérifiées sur un dépôt de test au moment autorisé. Le test du serveur local est réel côté HTTP mais pas de bout en bout avec le navigateur.
