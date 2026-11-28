@@ -165,7 +165,7 @@
 .shell{grid-template-rows:auto minmax(0,1fr);padding-bottom:clamp(10px,2vh,20px)}
 
 .nav-admin{font-size:11px;line-height:1.15;padding:3px 5px}
-.legal-contact{align-self:flex-start;font-size:12px;margin-top:auto;text-align:left}
+
 #server-warning:not([hidden]){position:fixed;bottom:8px;right:8px;z-index:10;background:var(--paper);border:1px solid var(--line);padding:6px 10px;border-radius:6px;font-size:12px}
 .rich.flat{grid-template-rows:auto minmax(0,1fr)}
 .rich.flat .flat-content{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;grid-template-rows:minmax(min-content,1fr);grid-auto-rows:auto;align-items:stretch}
@@ -206,7 +206,7 @@
 .home .hero .home-contact p{font-size:inherit;line-height:1.35;margin:0;max-width:none}
 .home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-size:.88em;color:var(--muted)}
 .home .home-contact .maplink{background:none;color:var(--blue);font-size:inherit;justify-self:start}
-.home .home-contact .legal-contact{margin-top:4px;padding:2px 0;font-size:11px}
+
 @media(max-width:700px) and (min-height:501px){
  
  .home .hero{grid-template-rows:auto minmax(100px,1fr)}
@@ -224,12 +224,12 @@
 .home .home-contact{margin-top:clamp(10px,2vh,22px)}
 .home .home-contact-details{gap:clamp(5px,1vh,11px);font-size:clamp(13px,1.25vw,18px)}
 .home .home-contact-details [data-edit=adresse]{white-space:pre-line}
-.home .hero .home-contact .home-schedule{margin-top:clamp(8px,1.7vh,18px);font-size:clamp(13px,1.25vw,18px);font-weight:650;color:var(--blue);max-width:38ch}
-.home .home-contact .legal-contact{margin-top:8px}
+
+
 @media(max-width:700px),(max-height:500px){
  .home .hero h1{font-size:clamp(23px,4.5vw,34px)}
  .home .home-contact-details{gap:4px;font-size:13px}
- .home .hero .home-contact .home-schedule{font-size:13px;margin-top:8px}
+ 
 }
 
 /* Seule Administration est encadrée ; Nous rejoindre est un onglet ordinaire. */
@@ -245,3 +245,10 @@
 
 /* Connexion mémorisée : consentement explicite. */
 .login-remember{display:grid;gap:5px;font-size:13px;color:var(--blue)}.login-remember span{display:flex;align-items:center;gap:8px;font-weight:650}.login-remember input{accent-color:var(--purple);width:17px;height:17px;margin:0;flex:none}.login-remember small{font-size:12px;color:var(--muted);line-height:1.35}
+
+/* Accueil : retour à la typographie éditoriale validée. */
+.home .hero-copy .eyebrow{font-size:clamp(10px,1vw,13px);font-weight:800;letter-spacing:.17em;line-height:1.2;color:var(--blue);margin-bottom:clamp(8px,1.8vh,16px)}
+.home .hero h1{font-size:clamp(29px,min(3.55vw,6.1vh),54px);line-height:1.08;letter-spacing:-.04em;text-wrap:pretty}
+.home .hero h1 em{display:block;color:var(--purple);font-weight:400;font-style:italic;font-size:.81em;line-height:1.12;margin-top:3px}
+@media(max-width:700px){.home .hero h1{font-size:clamp(25px,6.8vw,36px)}.home .hero-copy .eyebrow{font-size:10px;margin-bottom:7px}}
+@media(max-height:500px){.home .hero h1{font-size:clamp(21px,5vh,30px)}.home .hero-copy .eyebrow{font-size:9px;margin-bottom:5px}}

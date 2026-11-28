@@ -23,7 +23,7 @@ with sync_playwright() as p:
    page.locator('#skip-content').focus();page.keyboard.press('Enter');assert page.evaluate('document.activeElement.id')=='main'
    page.locator('[data-tab=calendrier]').click();page.wait_for_timeout(40);first=page.locator('.cal-day').first;first.focus();page.keyboard.press('ArrowRight');assert page.evaluate('document.activeElement.dataset.date')!=first.get_attribute('data-date');page.keyboard.press('Enter');assert page.locator('.cal-day[aria-pressed=true]').count()==1
    page.evaluate("state=upcoming(); if(state.next){selected=end;month=dateOf(end);month.setUTCDate(1);renderMonth()}");page.locator('[data-tab=accueil]').click();page.wait_for_timeout(40);page.locator('#home-next').click();page.wait_for_timeout(40);assert page.evaluate("!state.next||selected===state.next.k")
-   page.locator('#legal-open').click();assert page.locator('#legal-dialog').is_visible();page.keyboard.press('Escape');assert not page.locator('#legal-dialog').is_visible()
+   assert page.locator('#legal-open').count()==0;assert page.locator('.home h1 em').inner_text()=='Tous les lundis, mardis et jeudis à 14 h 15.';page.evaluate("location.hash='mentions-legales'");page.locator('#legal-dialog').wait_for(state='visible');page.keyboard.press('Escape');assert not page.locator('#legal-dialog').is_visible()
   if w==390:
    page.locator('[data-tab=accueil]').click();page.wait_for_timeout(40);page.screenshot(path=str(Path(os.environ['BCC_SCREENSHOTS'])/'cabries-v9-mobile.png')) if os.environ.get('BCC_SCREENSHOTS') else None
   page.close()
