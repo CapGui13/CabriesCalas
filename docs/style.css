@@ -321,7 +321,7 @@
 .rich.flat .pagehead h1{max-width:78%;overflow-wrap:anywhere}
 .rich.flat .pagehead .watermark{
  font-size:clamp(150px,28vh,330px);line-height:1;right:5%;
- top:0;transform:translateY(-12%) rotate(-12deg);pointer-events:none
+ top:0;transform:translateY(-31%) rotate(-12deg);pointer-events:none
 }
 @media(max-width:700px),(max-height:500px){
  .rich.flat .pagehead{--pagehead-height:clamp(60px,11vh,80px);padding:8px 14px}
