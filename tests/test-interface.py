@@ -7,7 +7,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']); errs=[]; results=[]
  for w,h in [(1920,920),(1440,900),(1280,720),(1024,768),(768,1024),(390,844),(360,640),(320,568),(844,390),(568,320),(320,900)]:
   page=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce');page.on('pageerror',lambda e:errs.append(str(e)))
-  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-symboles-affines">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
+  html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261129-mobile-confort">','<style>'+ (root/'style.css').read_text()+'</style>'); html=html.replace('</head>','<script>window.fetch=async (path)=>({ok:true,json:async()=>path.includes("session")?{authenticated:false}:{revision:1,data:'+json.dumps(default)+'}})</script></head>');
   for name in ['model','config','github-store','store','navigation','admin']:
    html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+ ("const BCC_CONFIG={mode:'local'};" if name=='config' else (root/(name+'.js')).read_text())+'</script>')
   page.set_content(html);page.wait_for_function("!document.querySelector('#admin-open').disabled");assert not page.locator('#server-warning').is_visible();assert page.locator('.header-logos .committee-brand').count()==1;assert page.locator('.header-logos .brand img').get_attribute('src')=='./logo-hd.png';assert page.locator('.committee-brand img').get_attribute('src')=='./logo-comite-provence.png';assert page.locator('.header-logos .brand').evaluate("el=>!el.closest('a') && !el.querySelector('a') && el.tabIndex===-1");assert page.locator('.committee-brand').get_attribute('href')=='https://www.bridgecomitedeprovence.com/';assert page.locator('.committee-brand').evaluate("""el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);const m=new DOMMatrixReadOnly(s.transform);const [x,y]=s.transformOrigin.split(' ').map(parseFloat);return Math.abs(m.e+24-(parseFloat(s.getPropertyValue('--club-logo-delta'))||0))<.001 && Math.abs(m.a-.75)<.001 && Math.abs(m.d-.75)<.001 && Math.abs(x-el.offsetWidth)<1 && Math.abs(y)<1 && Math.abs(r.width-el.offsetWidth*.75)<1}""")
@@ -41,7 +41,15 @@ with sync_playwright() as p:
       page.keyboard.press('Escape')
       assert not page.locator('#club-image-dialog').is_visible()
    assert page.locator('[data-sub], [data-subpage]').count()==0
-   assert not d['wide'],(w,h,key,d);results.append((w,h,key,d['scroll']))
+   assert not d['wide'],(w,h,key,d);
+   if w<=700 or (w<=950 and h<=500):
+    assert page.evaluate("""()=>[...document.querySelectorAll('.top nav a,.top nav button')].every(e=>e.getBoundingClientRect().height>=44)"""),(w,h,key,'touch navigation')
+    assert page.evaluate("""()=>[...document.querySelectorAll('.page:not([hidden]),.page:not([hidden]) .richbody,.page:not([hidden]) .flat-content,.page:not([hidden]) .hero,.page:not([hidden]) .hero-copy')].every(e=>!['auto','scroll'].includes(getComputedStyle(e).overflowY)||e.scrollHeight<=e.clientHeight+2)"""),(w,h,key,'nested scrolling')
+    if expected=='calendrier':
+     assert page.locator('.cal-day').evaluate_all("els=>els.every(e=>e.getBoundingClientRect().height>=44)"),(w,h,key,'calendar touch')
+    if expected=='accueil':
+     assert page.locator('.home-contact-details').evaluate("e=>parseFloat(getComputedStyle(e).fontSize)>=16")
+   results.append((w,h,key,d['scroll']))
   if w==1440:
    page.locator('[data-tab=accueil]').focus();page.keyboard.press('Enter');page.wait_for_timeout(40);assert page.evaluate("document.activeElement.tagName")=='H1';page.evaluate('document.activeElement.blur()');
    if os.environ.get('BCC_SCREENSHOTS'): page.screenshot(path=str(Path(os.environ['BCC_SCREENSHOTS'])/'cabries-v9-accueil.png'))
