@@ -45,9 +45,13 @@ try:
                 page.wait_for_function('() => !!navigator.serviceWorker.controller')
                 keys = page.evaluate('async () => (await (await caches.open("bcc-cabries-offline-v1")).keys()).map(x=>x.url)')
                 assert keys == [url+'offline.html'], keys
+                # Nouvelle navigation réelle, et non simple changement de fragment #rejoindre.
                 context.set_offline(True)
-                page.goto(url)
-                assert page.get_by_role('heading', name='Vous êtes hors connexion').is_visible()
+                offline = context.new_page()
+                response = offline.goto(url + '?offline-test=1', wait_until='domcontentloaded')
+                assert response and response.ok and response.from_service_worker
+                offline.get_by_role('heading', name='Vous êtes hors connexion').wait_for(state='visible')
+                offline.close()
             context.close()
         browser.close()
         print(f'{engine}: 4 dimensions, 20 parcours publics HTTP réussis')
