@@ -1,0 +1,26 @@
+name: Tests responsive
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'tests/**'
+      - '.github/workflows/responsive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/test-interface.py
+      - run: python tests/test-github-interface.py
