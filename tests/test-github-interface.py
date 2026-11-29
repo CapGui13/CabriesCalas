@@ -18,16 +18,16 @@ window.fetch=async (url,o={})=>{
  return response(url.endsWith('d'.repeat(40))?file(TEST_INITIAL,'a'.repeat(40)):file(s.record,s.sha));
 };
 '''.replace('__INITIAL__',json.dumps(initial,ensure_ascii=False))
-html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261128-symboles-affines">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
+html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=20261129-mobile-confort">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
 for name in ['model','config','github-store','store','navigation','admin']:
  source="const BCC_CONFIG={mode:'github',owner:'test-owner',repo:'test-club',branch:'main',path:'docs/data.json'};" if name=='config' else (root/(name+'.js')).read_text()
  html=html.replace('<script defer src="./'+name+'.js"></script>','<script>'+source+'</script>')
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce');page.set_default_timeout(5000);errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.on('dialog',lambda d:d.accept());page.set_content(html);page.wait_for_function("!document.querySelector('#admin-open').disabled")
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce');page.set_default_timeout(5000);errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.on('dialog',lambda d:d.accept());page.set_content(html);page.wait_for_function("() => (!document.querySelector('#admin-open').disabled)")
  assert not page.locator('#admin-dialog').is_visible();page.locator('#admin-open').click();assert page.locator('#login-dialog').is_visible();assert page.locator('#login-label').inner_text()=='Jeton GitHub'
  def login(token):
   page.locator('#admin-password').fill(token);page.locator('#login-submit').click()
- login('wrong');page.wait_for_function("document.querySelector('#login-status').textContent.includes('invalide')");assert page.locator('#login-dialog').is_visible();login('fake-valid');page.locator('#admin-dialog').wait_for(state='visible');assert 'GitHub Pages' in page.locator('#admin-mode').inner_text()
+ login('wrong');page.wait_for_function("() => (document.querySelector('#login-status').textContent.includes('invalide'))");assert page.locator('#login-dialog').is_visible();login('fake-valid');page.locator('#admin-dialog').wait_for(state='visible');assert 'GitHub Pages' in page.locator('#admin-mode').inner_text()
  assert page.locator('#admin-nav button').all_text_contents()==['Accueil','Le club','Vie du club','Calendrier','Tarifs','Historique']
  assert page.locator('#admin-fields input[type=email]').count()==1
  assert page.locator('#admin-fields input[type=tel]').count()==1
@@ -61,10 +61,10 @@ with sync_playwright() as p:
  def edit(text):
   page.locator('#admin-fields textarea').nth(1).fill(text)
   assert page.locator('#admin-status').get_attribute('data-tone')=='warning'
- def publish():page.locator('#admin-save').click();page.wait_for_function("!document.querySelector('#admin-save').disabled")
+ def publish():page.locator('#admin-save').click();page.wait_for_function("() => (!document.querySelector('#admin-save').disabled)")
  edit('Annonce V11 <img src=x onerror=alert(1)>');page.locator('#admin-preview').click();assert page.locator('#preview-bar').is_visible();assert 'Annonce V11' in page.locator('#home-special').inner_text();assert page.locator('#home-special img').count()==0;assert page.evaluate('testState.writes')==0;page.locator('#preview-return').click();publish();assert page.evaluate('testState.writes')==1;assert 'Commit enregistré' in page.locator('#admin-status').inner_text();assert page.locator('#admin-status').get_attribute('data-tone')=='success';assert page.locator('#admin-status').is_visible()
- edit('Brouillon après expiration');page.evaluate('testState.expired=true');publish();assert page.locator('#admin-reconnect').is_visible();assert page.evaluate('testState.writes')==1;page.locator('#admin-reconnect').click();page.evaluate('testState.expired=false');login('fake-valid');page.wait_for_function("!document.querySelector('#login-dialog').open");assert page.locator('#admin-fields textarea').nth(1).input_value()=='Brouillon après expiration';publish();assert page.evaluate('testState.writes')==2
- page.locator('[data-group="Historique"]').click();page.get_by_role('button',name='Charger',exact=True).last.click();page.wait_for_function("document.querySelector('#admin-group-title').textContent==='Accueil'");assert page.locator('#admin-fields textarea').nth(1).input_value()==initial['data']['news'];assert page.evaluate('testState.writes')==2;publish();assert page.evaluate('testState.writes')==3
+ edit('Brouillon après expiration');page.evaluate('testState.expired=true');publish();assert page.locator('#admin-reconnect').is_visible();assert page.evaluate('testState.writes')==1;page.locator('#admin-reconnect').click();page.evaluate('testState.expired=false');login('fake-valid');page.wait_for_function("() => (!document.querySelector('#login-dialog').open)");assert page.locator('#admin-fields textarea').nth(1).input_value()=='Brouillon après expiration';publish();assert page.evaluate('testState.writes')==2
+ page.locator('[data-group="Historique"]').click();page.get_by_role('button',name='Charger',exact=True).last.click();page.wait_for_function("() => (document.querySelector('#admin-group-title').textContent==='Accueil')");assert page.locator('#admin-fields textarea').nth(1).input_value()==initial['data']['news'];assert page.evaluate('testState.writes')==2;publish();assert page.evaluate('testState.writes')==3
  edit('Conflit à conserver');page.evaluate("testState.sha='e'.repeat(40)");publish();assert 'Conflit' in page.locator('#admin-status').inner_text();assert page.locator('#admin-status').get_attribute('data-tone')=='error';assert page.locator('#admin-fields textarea').nth(1).input_value()=='Conflit à conserver';assert page.evaluate('testState.writes')==3
  for width,height in [(390,844),(320,568),(844,390)]:
   page.set_viewport_size({'width':width,'height':height})
