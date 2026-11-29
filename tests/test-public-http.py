@@ -42,7 +42,6 @@ try:
             assert not errors, (engine, errors)
             assert not failed, (engine, failed)
             if engine == 'chromium':
-                page.evaluate('() => navigator.serviceWorker.ready')
                 page.wait_for_function('() => !!navigator.serviceWorker.controller')
                 keys = page.evaluate('async () => (await (await caches.open("bcc-cabries-offline-v1")).keys()).map(x=>x.url)')
                 assert keys == [url+'offline.html'], keys
