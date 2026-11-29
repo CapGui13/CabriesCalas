@@ -396,3 +396,13 @@
  .cal-day{font-size:14px}
  .club-gallery{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Recette finale : robustesse des contenus éditables, sans modifier la maquette. */
+[data-edit],.day-event-name,.cal-legend span,.home .tile p{overflow-wrap:anywhere;min-width:0}
+.rates td:last-child{white-space:normal}
+.tile:focus-visible{outline:3px solid var(--cream);outline-offset:-5px;box-shadow:inset 0 0 0 8px var(--blue)}
+#server-warning:not([hidden]){max-width:calc(100% - 24px);overflow-wrap:anywhere}
+@media (prefers-contrast:more){
+ a:focus-visible,button:focus-visible{outline-width:4px}
+ .panel,.month-panel,.day-panel,.cal-day{border-color:var(--blue)}
+}
