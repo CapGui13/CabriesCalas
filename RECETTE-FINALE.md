@@ -3,7 +3,7 @@
 Le design public et les contenus existants sont conservés. Le site reste en préproduction (noindex).
 
 ## Contrôles techniques
-- Performance : images publiques déjà différées lorsqu'elles sont secondaires, illustration principale WebP. Le test HTTP relève les tailles des images et les erreurs de chargement. Mesurer les gains avant toute conversion destructive des logos.
+- Performance : images publiques déjà différées lorsqu'elles sont secondaires, illustration principale WebP. Le test HTTP relève les tailles des images et les erreurs de chargement. Les variantes WebP sont générées depuis les originaux, conservés pour consultation et secours. Comparer les tailles et vérifier le rendu avant fusion.
 - Accessibilité : navigation clavier, libellés, focus, zones tactiles et calendrier ; vérifier manuellement lecteur d'écran, contrastes et zoom à 200 %.
 - Compatibilité : tests Chromium existants et smoke tests Chromium/Firefox/WebKit sur serveur HTTP, pas de certification Safari iOS physique.
 - Administration : prévisualiser, enregistrer, exporter et restaurer. Le jeton GitHub doit être individuel, limité au seul dépôt et renouvelé selon la politique du club. Ne pas le transmettre. Préférer une session non mémorisée.
