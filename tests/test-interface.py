@@ -51,7 +51,7 @@ with sync_playwright() as p:
      assert page.locator('.home-contact-details').evaluate("e=>parseFloat(getComputedStyle(e).fontSize)>=16")
    results.append((w,h,key,d['scroll']))
   if w==1440:
-   page.locator('[data-tab=accueil]').focus();page.keyboard.press('Enter');page.wait_for_timeout(40);assert page.evaluate("document.activeElement.tagName")=='H1';page.evaluate('document.activeElement.blur()');
+   page.locator('[data-tab=club]').click();page.locator('[data-page=club]').wait_for(state='visible');page.locator('[data-tab=accueil]').focus();page.keyboard.press('Enter');page.wait_for_function("document.activeElement.tagName==='H1' && document.activeElement.closest('[data-page=accueil]')!==null");page.evaluate('document.activeElement.blur()');
    if os.environ.get('BCC_SCREENSHOTS'): page.screenshot(path=str(Path(os.environ['BCC_SCREENSHOTS'])/'cabries-v9-accueil.png'))
    page.locator('#skip-content').focus();page.keyboard.press('Enter');assert page.evaluate('document.activeElement.id')=='main'
    page.locator('[data-tab=calendrier]').click();page.wait_for_timeout(40);first=page.locator('.cal-day').first;first.focus();page.keyboard.press('ArrowRight');assert page.evaluate('document.activeElement.dataset.date')!=first.get_attribute('data-date');page.keyboard.press('Enter');assert page.locator('.cal-day[aria-pressed=true]').count()==1
