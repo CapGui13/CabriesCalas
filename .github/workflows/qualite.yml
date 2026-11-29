@@ -1,10 +1,5 @@
 name: Recette finale et PWA
 on:
-  push:
-    branches: ['qualite/recette-pwa-20261129']
-    paths:
-      - '.github/workflows/qualite.yml'
-      - 'tools/prepare-assets.py'
   pull_request:
     paths:
       - 'docs/**'
@@ -15,28 +10,6 @@ on:
 permissions:
   contents: read
 jobs:
-  assets:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/qualite/recette-pwa-20261129'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install pillow cairosvg
-      - run: python tools/prepare-assets.py
-      - name: Enregistrer les variantes sur la branche de travail uniquement
-        run: |
-          git add docs/*-optimized.webp docs/icon-192.png docs/icon-512.png
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Générer les variantes WebP et les icônes PWA"
-          git push origin HEAD:refs/heads/qualite/recette-pwa-20261129
   public-http:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -51,8 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install playwright pillow cairosvg
-      - run: python tools/prepare-assets.py
+      - run: pip install playwright
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
       - run: python tests/test-public-http.py
         env:
