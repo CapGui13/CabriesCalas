@@ -340,3 +340,59 @@
  .rich.flat[data-page=club] .club-administration .facts>div{padding-block:clamp(5px,1vh,11px)}
  .rich.flat[data-page=vie] .panel,.rich.flat[data-page=rejoindre] .panel{gap:clamp(8px,1.5vh,16px)}
 }
+
+
+/* Mobile : privilégier la lecture et les cibles tactiles au remplissage
+   artificiel de la hauteur. Aucun changement sur les écrans de bureau. */
+@media (max-width:700px), (max-width:950px) and (max-height:500px){
+ html,body{height:auto;min-height:100%}
+ .shell{height:auto;min-height:100dvh;padding:0 12px 20px;gap:14px;grid-template-rows:auto auto}
+ .top{flex-direction:column;align-items:stretch;gap:12px;padding:12px 0}
+ .header-logos{align-self:flex-start;max-width:100%}
+ .top nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+ .top nav a,.top nav>.nav-admin{display:grid;place-items:center;min-height:44px;font-size:14px;line-height:1.2;padding:8px 4px;white-space:normal;overflow-wrap:anywhere}
+ main{display:block;min-width:0;min-height:0}
+ .page:not([hidden]){display:grid;grid-area:auto;min-height:0;overflow:visible;gap:14px}
+ .home{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ .home .hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px;min-height:0;overflow:visible}
+ .home .hero-copy{height:auto;min-width:0;max-height:none;overflow:visible;padding:12px 6px;justify-content:flex-start}
+ .home .hero h1{font-size:clamp(25px,5.6vw,34px);line-height:1.25}
+ .home .hero-copy .eyebrow{font-size:13px;letter-spacing:.08em;max-width:100%;margin-bottom:10px}
+ .home .home-contact-details{font-size:16px;gap:8px;overflow-wrap:anywhere}
+ .home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-size:16px}
+ .home .artwrap{height:auto;min-height:0;overflow:visible}
+ .home .art{width:100%;height:auto;max-height:none}
+ .quick{grid-template-columns:minmax(0,1fr);gap:10px}
+ .home .tile{min-height:70px;padding:12px 34px 12px 14px;gap:6px}
+ .home .tile h2{font-size:23px}
+ .home .tile p{font-size:16px;line-height:1.4}
+ .interior.rich.flat{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+ .richbody{display:block;overflow:visible}
+ .rich.flat .flat-content,.rich.flat[data-page=club] .flat-content,.rich.flat[data-page=calendrier] .flat-content{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-auto-rows:auto;gap:12px;overflow:visible}
+ .rich.flat .pagehead{min-height:78px}
+ .rich.flat .pagehead h1{font-size:clamp(28px,6vw,40px)}
+ .rich.flat .panel{min-width:0;padding:16px 12px;gap:12px;justify-content:flex-start;overflow:visible}
+ .rich.flat .panel h2{font-size:25px}
+ .rich.flat .panel h3{font-size:18px}
+ .rich.flat .panel p,.rich.flat .panel .note,.facts dt,.facts dd,.rates th,.rates td{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+ .facts>div{flex-wrap:wrap;gap:4px 12px;padding-block:6px}
+ .facts dd{min-width:0;text-align:left}
+ .textlink,.home .home-contact .maplink,.contactvalue,.btn{font-size:16px;min-height:44px;display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+ .club-gallery-item{font-size:15px;min-height:44px}
+ .club-gallery-item img{height:auto;max-height:220px}
+ .rich.flat .month-panel{padding:10px 6px;gap:10px}
+ .month-toolbar{grid-template-columns:44px minmax(0,1fr) 44px}
+ .month-toolbar button,.rich.flat .today-btn{min-height:44px;min-width:44px;font-size:16px}
+ .rich.flat .month-grid{min-height:0;grid-template-rows:auto repeat(var(--weeks,6),minmax(44px,auto));gap:3px}
+ .cal-day{min-height:44px;font-size:15px;gap:2px;padding:0}
+ .weekday,.cal-legend{font-size:13px}
+ .day-panel{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+ .admin-dialog input,.admin-dialog select,.admin-dialog textarea,.login-dialog input{font-size:16px}
+ .admin-dialog button,.login-dialog button{min-height:44px}
+}
+@media (max-width:360px){
+ .top nav a,.top nav>.nav-admin{font-size:12px}
+ .rich.flat .panel.month-panel{padding-inline:6px}
+ .cal-day{font-size:14px}
+ .club-gallery{grid-template-columns:minmax(0,1fr)}
+}
