@@ -18,7 +18,7 @@ window.fetch=async (url,o={})=>{
  return response(url.endsWith('d'.repeat(40))?file(TEST_INITIAL,'a'.repeat(40)):file(s.record,s.sha));
 };
 '''.replace('__INITIAL__',json.dumps(initial,ensure_ascii=False))
-html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=cd98eeda">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
+html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=0ad138a2">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
 for name in ['model','config','github-store','store','navigation','admin']:
  source="const BCC_CONFIG={mode:'github',owner:'test-owner',repo:'test-club',branch:'main',path:'docs/data.json'};" if name=='config' else (root/(name+'.js')).read_text()
  html=html.replace(('<script src="./config.js?v=f2a6431b"></script>' if name=='config' else '<script defer src="./'+name+'.js"></script>'),'<script>'+source+'</script>')
