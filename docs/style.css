@@ -406,3 +406,18 @@
  a:focus-visible,button:focus-visible{outline-width:4px}
  .panel,.month-panel,.day-panel,.cal-day{border-color:var(--blue)}
 }
+
+/* Accueil : un unique voile de papier blanc se retire en diagonale.
+   L'ensemble du site reste immobile derrière lui ; aucun élément n'est animé. */
+@property --welcome-front {syntax:"<percentage>";inherits:false;initial-value:-14%}
+@media (prefers-reduced-motion: no-preference) {
+ html.home-intro::before {
+  content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;
+  background:linear-gradient(to top right,transparent var(--welcome-front),#fff calc(var(--welcome-front) + 14%));
+  animation:welcome-diagonal 3000ms cubic-bezier(.42,0,.58,1) both;
+ }
+}
+@keyframes welcome-diagonal {from{--welcome-front:-14%}to{--welcome-front:100%}}
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active) {
+ html.home-intro::before {display:none!important;animation:none!important}
+}
