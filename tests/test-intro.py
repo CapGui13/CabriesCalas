@@ -1,0 +1,94 @@
+"""Recette réelle HTTP de l'apparition, avec les fichiers publics non injectés."""
+from pathlib import Path
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from functools import partial
+from threading import Thread
+from playwright.sync_api import sync_playwright
+import json, os, base64
+
+ROOT=Path(__file__).resolve().parents[1]/'docs'
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
+Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+INIT="""(() => {
+ window.introObservation = {started:0, ended:0, cls:0, lcp:0};
+ let active=false;
+ const watcher=new MutationObserver(()=>{
+  const current=document.documentElement?.classList.contains('home-intro');
+  if(current&&!active){
+   window.introObservation.started=performance.now();
+   window.introObservation.beforeBody=!document.body;
+   window.introObservation.beforePaint=!performance.getEntriesByType('paint').length;
+  }
+  if(!current&&active)window.introObservation.ended=performance.now();
+  active=current;
+ });
+ watcher.observe(document,{subtree:true,attributes:true,attributeFilter:['class']});
+ try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.introObservation.cls+=e.value;}).observe({type:'layout-shift',buffered:true});}catch{}
+ try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.introObservation.lcp=e.startTime;}).observe({type:'largest-contentful-paint',buffered:true});}catch{}
+})();"""
+try:
+    with sync_playwright() as p:
+        exe=os.environ.get('CHROMIUM_PATH')
+        b=p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
+        results=[]
+        for w,h in [(1440,900),(390,844),(320,568),(844,390)]:
+            c=b.new_context(viewport={'width':w,'height':h},reduced_motion='no-preference',service_workers='block');c.add_init_script(INIT)
+            page=c.new_page();errors=[];failed=[];requests=[]
+            page.on('request',lambda r:requests.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:failed.append((r.status,r.url)) if r.url.startswith(url) and r.status>=400 else None)
+            assert page.goto(url,wait_until='domcontentloaded').ok
+            assert url+'style.css?v=cd98eeda' in requests and url+'config.js?v=f2a6431b' in requests,requests
+            assert page.locator('.home h1').is_visible();assert page.locator('.home-contact a[href^="mailto:"]').is_visible()
+            assert page.locator('.home .hero').evaluate("el=>getComputedStyle(el).opacity==='1' && getComputedStyle(el).pointerEvents!=='none'")
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+            intro=page.evaluate("""()=>{const cs=getComputedStyle(document.documentElement,'::before');return {position:cs.position,pointer:cs.pointerEvents,background:cs.backgroundImage,duration:cs.animationDuration,name:cs.animationName,animations:document.getAnimations().map(a=>a.animationName).filter(Boolean)}}""")
+            assert intro['position']=='fixed' and intro['pointer']=='none' and intro['duration']=='3s' and intro['name']=='welcome-diagonal',intro
+            assert 'top' in intro['background'] and 'right' in intro['background'] and intro['animations']==['welcome-diagonal'],intro
+            assert page.locator('.home h1').evaluate("el=>getComputedStyle(el).animationName==='none' && getComputedStyle(el).maskImage==='none' && getComputedStyle(el).opacity==='1'")
+            assert page.locator('.home .art').evaluate("el=>getComputedStyle(el).animationName==='none' && Number(getComputedStyle(el).opacity)===1")
+            for _ in range(90):
+                if page.evaluate("()=>introObservation.started>0 && introObservation.ended>0 && !document.documentElement.classList.contains('home-intro')"):break
+                page.wait_for_timeout(50)
+            else:raise AssertionError(('intro timeout',page.evaluate('introObservation')))
+            obs=page.evaluate('introObservation');assert 2900<=obs['ended']-obs['started']<=3900,obs
+            assert obs['beforeBody'] and obs['beforePaint'],obs
+            assert page.locator('.home h1').evaluate("e=>getComputedStyle(e).maskImage==='none'")
+            assert page.locator('.home h1').evaluate("e=>getComputedStyle(e).maskImage==='none' && getComputedStyle(e).opacity==='1'")
+            for tab in ('club','vie','calendrier','rejoindre','accueil'):
+                page.locator(f'[data-tab={tab}]').click();page.locator(f'[data-page={tab}]').wait_for(state='visible');assert not page.locator('html').evaluate("el=>el.classList.contains('home-intro')")
+                assert page.locator('[data-page]:not([hidden])').count()==1
+                assert page.locator(f'[data-tab={tab}]').get_attribute('aria-current')=='page'
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            # Navigation avant la fin de l'apparition : l'effet n'est pas une barrière.
+            page.reload(wait_until='domcontentloaded');page.locator('[data-tab=club]').click();page.locator('[data-page=club]').wait_for(state='visible');assert not page.locator('html').evaluate("el=>el.classList.contains('home-intro')")
+            assert not errors,errors;assert not failed,failed
+            c.close();results.append({'viewport':[w,h],'intro_duration_ms':round(obs['ended']-obs['started']),'lcp_ms':obs['lcp'],'cls':obs['cls']})
+        # Contrôle des vrais pixels : une seule diagonale, du bas gauche au haut droit.
+        def pixels(page):
+            raw=base64.b64encode(page.screenshot()).decode()
+            return page.evaluate("""async raw=>{const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'})),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);const {width:w,height:h}=canvas,data=ctx.getImageData(0,0,w,h).data;let white=true;for(let i=0;i<data.length;i+=4)if(data[i]!==255||data[i+1]!==255||data[i+2]!==255){white=false;break}const rgb=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3);return {white,bottomLeft:rgb(3,h-4),topRight:rgb(w-4,3)}}""",raw)
+        for w,h in [(1440,900),(390,844)]:
+            c=b.new_context(viewport={'width':w,'height':h},reduced_motion='no-preference',service_workers='block');p1=c.new_page();p1.goto(url,wait_until='domcontentloaded');p1.evaluate("""()=>{window.diagonal=document.getAnimations().find(a=>a.animationName==='welcome-diagonal');diagonal.pause();diagonal.currentTime=0}""")
+            first=pixels(p1);assert first['white'],first
+            p1.evaluate('()=>diagonal.currentTime=1500');middle=pixels(p1);assert not middle['white'] and middle['bottomLeft']!=[255,255,255] and middle['topRight']==[255,255,255],middle
+            p1.evaluate('()=>diagonal.currentTime=3000');final=pixels(p1);assert final['bottomLeft']==middle['bottomLeft'] and final['topRight']!=[255,255,255],final
+            c.close()
+        # Un geste au clavier pendant le fondu l'annule et restitue le contraste.
+        c=b.new_context(reduced_motion='no-preference',service_workers='block');c.add_init_script(INIT);p1=c.new_page();p1.goto(url,wait_until='domcontentloaded');p1.keyboard.press('Tab');assert not p1.locator('html').evaluate("el=>el.classList.contains('home-intro')");assert p1.locator('#skip-content').evaluate('e=>e===document.activeElement');assert p1.locator('.home h1').evaluate("e=>getComputedStyle(e).maskImage==='none' && getComputedStyle(e).opacity==='1'") and p1.evaluate("getComputedStyle(document.documentElement,'::before').content==='none'");c.close()
+        # Un geste de lecture/défilement pendant le fondu l'annule également.
+        c=b.new_context(viewport={'width':390,'height':844},reduced_motion='no-preference',service_workers='block');c.add_init_script(INIT);p1=c.new_page();p1.goto(url,wait_until='domcontentloaded');p1.mouse.wheel(0,120);p1.wait_for_timeout(40);assert not p1.locator('html').evaluate("el=>el.classList.contains('home-intro')");assert p1.locator('.home-contact-details').evaluate("e=>getComputedStyle(e).maskImage==='none' && getComputedStyle(e).opacity==='1'") and p1.evaluate("getComputedStyle(document.documentElement,'::before').content==='none'");c.close()
+        # Pas d'intro sur une route profonde; navigation clavier et reduced-motion.
+        for hash in ['#club','#accueil/contact','#calendrier']:
+            c=b.new_context(reduced_motion='no-preference',service_workers='block');c.add_init_script(INIT);p1=c.new_page();p1.goto(url+hash);assert p1.evaluate('introObservation.started')==0;c.close()
+        for w,h in [(1440,900),(390,844)]:
+            c=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',service_workers='block');c.add_init_script(INIT);p1=c.new_page();p1.goto(url);assert p1.evaluate('introObservation.started')==0
+            assert p1.locator('.home .art').evaluate("e=>getComputedStyle(e).animationName==='none' && getComputedStyle(e).maskImage==='none'")
+            p1.keyboard.press('Tab');assert p1.locator('#skip-content').evaluate('e=>e===document.activeElement');p1.keyboard.press('Enter');assert p1.locator('#main').evaluate('e=>e===document.activeElement');c.close()
+        c=b.new_context(forced_colors='active',service_workers='block');c.add_init_script(INIT);p1=c.new_page();p1.goto(url);assert p1.evaluate('introObservation.started')==0;c.close()
+        c=b.new_context(java_script_enabled=False,service_workers='block');p1=c.new_page();p1.goto(url);assert p1.locator('.home h1').is_visible();assert p1.locator('.noscript-note').is_visible();c.close()
+        print(json.dumps(results,indent=2));print('4 tailles, 20 routes, navigation précoce, 3 liens directs, réduction de mouvement, clavier et sans JS : OK.')
+        b.close()
+finally:
+    server.shutdown()
