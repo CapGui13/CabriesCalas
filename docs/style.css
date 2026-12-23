@@ -413,7 +413,7 @@
 @media (prefers-reduced-motion: no-preference) {
  html.home-intro::before {
   content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:none;
-  background:linear-gradient(to top right,transparent var(--welcome-front),#fff calc(var(--welcome-front) + 14%));
+  background:linear-gradient(to top right,transparent var(--welcome-front),var(--cream) calc(var(--welcome-front) + 14%));
   animation:welcome-diagonal 3000ms cubic-bezier(.42,0,.58,1) both;
  }
 }

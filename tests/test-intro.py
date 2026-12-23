@@ -39,13 +39,13 @@ try:
             page=c.new_page();errors=[];failed=[];requests=[]
             page.on('request',lambda r:requests.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:failed.append((r.status,r.url)) if r.url.startswith(url) and r.status>=400 else None)
             assert page.goto(url,wait_until='domcontentloaded').ok
-            assert url+'style.css?v=cd98eeda' in requests and url+'config.js?v=f2a6431b' in requests,requests
+            assert url+'style.css?v=0ad138a2' in requests and url+'config.js?v=f2a6431b' in requests,requests
             assert page.locator('.home h1').is_visible();assert page.locator('.home-contact a[href^="mailto:"]').is_visible()
             assert page.locator('.home .hero').evaluate("el=>getComputedStyle(el).opacity==='1' && getComputedStyle(el).pointerEvents!=='none'")
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
             intro=page.evaluate("""()=>{const cs=getComputedStyle(document.documentElement,'::before');return {position:cs.position,pointer:cs.pointerEvents,background:cs.backgroundImage,duration:cs.animationDuration,name:cs.animationName,animations:document.getAnimations().map(a=>a.animationName).filter(Boolean)}}""")
             assert intro['position']=='fixed' and intro['pointer']=='none' and intro['duration']=='3s' and intro['name']=='welcome-diagonal',intro
-            assert 'top' in intro['background'] and 'right' in intro['background'] and intro['animations']==['welcome-diagonal'],intro
+            assert 'top' in intro['background'] and 'right' in intro['background'] and 'rgb(250, 245, 233)' in intro['background'] and intro['animations']==['welcome-diagonal'],intro
             assert page.locator('.home h1').evaluate("el=>getComputedStyle(el).animationName==='none' && getComputedStyle(el).maskImage==='none' && getComputedStyle(el).opacity==='1'")
             assert page.locator('.home .art').evaluate("el=>getComputedStyle(el).animationName==='none' && Number(getComputedStyle(el).opacity)===1")
             for _ in range(90):
@@ -65,15 +65,89 @@ try:
             page.reload(wait_until='domcontentloaded');page.locator('[data-tab=club]').click();page.locator('[data-page=club]').wait_for(state='visible');assert not page.locator('html').evaluate("el=>el.classList.contains('home-intro')")
             assert not errors,errors;assert not failed,failed
             c.close();results.append({'viewport':[w,h],'intro_duration_ms':round(obs['ended']-obs['started']),'lcp_ms':obs['lcp'],'cls':obs['cls']})
-        # Contrôle des vrais pixels : une seule diagonale, du bas gauche au haut droit.
-        def pixels(page):
-            raw=base64.b64encode(page.screenshot()).decode()
-            return page.evaluate("""async raw=>{const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'})),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);const {width:w,height:h}=canvas,data=ctx.getImageData(0,0,w,h).data;let white=true;for(let i=0;i<data.length;i+=4)if(data[i]!==255||data[i+1]!==255||data[i+2]!==255){white=false;break}const rgb=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3);return {white,bottomLeft:rgb(3,h-4),topRight:rgb(w-4,3)}}""",raw)
+        # Contrôle des vrais pixels : une seule diagonale crème, du bas gauche au haut droit.
+        # Les bords peuvent déjà être crème sur le site révélé : comparer avec les vrais
+        # pixels de la page finale, dans deux régions éloignées du front de la diagonale.
+        def screenshot_bytes(page):
+            return base64.b64encode(page.screenshot()).decode()
+        def compare_frames(page,frames,logos):
+            return page.evaluate("""async ({frames,logos})=>{
+                const images=[];
+                for(const raw of frames){
+                    const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));
+                    const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+                    const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+                    const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);
+                    images.push(ctx.getImageData(0,0,canvas.width,canvas.height));
+                }
+                const [first,middle,final,reference,referenceAgain]=images;
+                const {width:w,height:h}=first;
+                if(images.some(img=>img.width!==w||img.height!==h))throw Error('Screenshot dimensions changed');
+                const cream=(d,i)=>d[i]===250&&d[i+1]===245&&d[i+2]===233;
+                const eq=(a,b,i)=>a[i]===b[i]&&a[i+1]===b[i+1]&&a[i+2]===b[i+2]&&a[i+3]===b[i+3];
+                if(logos.length!==2)throw Error('Expected exactly two header logos');
+                const bounds=logos.map(logo=>({
+                    x0:Math.floor(logo.x*w/logo.viewportWidth),x1:Math.ceil((logo.x+logo.width)*w/logo.viewportWidth),
+                    y0:Math.floor(logo.y*h/logo.viewportHeight),y1:Math.ceil((logo.y+logo.height)*h/logo.viewportHeight)
+                }));
+                if(bounds.some(({x0,x1,y0,y1})=>x0<0||y0<0||x1>w||y1>h||x1<=x0||y1<=y0)||
+                   bounds.reduce((area,{x0,x1,y0,y1})=>area+(x1-x0)*(y1-y0),0)>0.10*w*h)throw Error('Unexpected logo bounds');
+                // Chromium can round the two composited raster logos by 1–2 RGB levels while
+                // removing the transparent overlay layer. Keep exact pixels everywhere else.
+                let initialCream=true,stableExact=true,lowerExact=true,upperCream=true,lowerContent=0,upperContent=0;
+                let outsideDiffPixels=0,logoDiffPixels=0,maxLogoDelta=0,logoAlphaExact=true;
+                for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+                    const i=(y*w+x)*4;
+                    if(!cream(first.data,i))initialCream=false;
+                    if(!eq(reference.data,referenceAgain.data,i))stableExact=false;
+                    if(!eq(final.data,reference.data,i)){
+                        if(bounds.some(({x0,x1,y0,y1})=>x>=x0&&x<x1&&y>=y0&&y<y1)){
+                            logoDiffPixels++;
+                            for(let c=0;c<3;c++)maxLogoDelta=Math.max(maxLogoDelta,Math.abs(final.data[i+c]-reference.data[i+c]));
+                            if(final.data[i+3]!==reference.data[i+3])logoAlphaExact=false;
+                        }else outsideDiffPixels++;
+                    }
+                    const t=(x/w+1-y/h)/2;
+                    if(t<0.30){
+                        if(!eq(middle.data,reference.data,i))lowerExact=false;
+                        if(!cream(reference.data,i))lowerContent++;
+                    }else if(t>0.70){
+                        if(!cream(middle.data,i))upperCream=false;
+                        if(!cream(reference.data,i))upperContent++;
+                    }
+                }
+                return {initialCream,stableExact,outsideDiffPixels,logoDiffPixels,maxLogoDelta,logoAlphaExact,lowerExact,upperCream,lowerContent,upperContent};
+            }""",{'frames':frames,'logos':logos})
         for w,h in [(1440,900),(390,844)]:
             c=b.new_context(viewport={'width':w,'height':h},reduced_motion='no-preference',service_workers='block');p1=c.new_page();p1.goto(url,wait_until='domcontentloaded');p1.evaluate("""()=>{window.diagonal=document.getAnimations().find(a=>a.animationName==='welcome-diagonal');diagonal.pause();diagonal.currentTime=0}""")
-            first=pixels(p1);assert first['white'],first
-            p1.evaluate('()=>diagonal.currentTime=1500');middle=pixels(p1);assert not middle['white'] and middle['bottomLeft']!=[255,255,255] and middle['topRight']==[255,255,255],middle
-            p1.evaluate('()=>diagonal.currentTime=3000');final=pixels(p1);assert final['bottomLeft']==middle['bottomLeft'] and final['topRight']!=[255,255,255],final
+            p1.evaluate("async()=>{await document.fonts.ready; await Promise.all([...document.images].filter(i=>i.complete||i.loading!=='lazy').map(i=>i.decode().catch(()=>{})));}")
+            first=screenshot_bytes(p1)
+            p1.evaluate('()=>diagonal.currentTime=1500');middle=screenshot_bytes(p1)
+            terminal=p1.evaluate("""()=>{
+                diagonal.currentTime=3000;
+                const timing=diagonal.effect.getComputedTiming(),cs=getComputedStyle(document.documentElement,'::before');
+                const logos=[...document.querySelectorAll('.brand img, .committee-brand img')].map(img=>{
+                    const r=img.getBoundingClientRect(),style=getComputedStyle(img),parent=getComputedStyle(img.parentElement);
+                    return {x:r.x,y:r.y,width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,opacity:style.opacity,transform:style.transform,parentOpacity:parent.opacity,parentTransform:parent.transform,src:img.currentSrc};
+                });
+                return {time:diagonal.currentTime,progress:timing.progress,front:cs.getPropertyValue('--welcome-front').trim(),content:cs.content,logos};
+            }""")
+            assert terminal['time']==3000 and terminal['progress']==1 and terminal['front']=='100%' and terminal['content']!='none',terminal
+            final=screenshot_bytes(p1)
+            p1.evaluate("async()=>{document.documentElement.classList.remove('home-intro');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));}")
+            unanimated=p1.evaluate("""()=>{
+                const logos=[...document.querySelectorAll('.brand img, .committee-brand img')].map(img=>{
+                    const r=img.getBoundingClientRect(),style=getComputedStyle(img),parent=getComputedStyle(img.parentElement);
+                    return {x:r.x,y:r.y,width:r.width,height:r.height,viewportWidth:innerWidth,viewportHeight:innerHeight,opacity:style.opacity,transform:style.transform,parentOpacity:parent.opacity,parentTransform:parent.transform,src:img.currentSrc};
+                });
+                return {content:getComputedStyle(document.documentElement,'::before').content,logos};
+            }""")
+            assert unanimated['content']=='none' and unanimated['logos']==terminal['logos'] and len(terminal['logos'])==2,(terminal,unanimated)
+            reference=screenshot_bytes(p1);referenceAgain=screenshot_bytes(p1)
+            check=compare_frames(p1,[first,middle,final,reference,referenceAgain],terminal['logos'])
+            assert check['initialCream'] and check['lowerExact'] and check['upperCream'],check
+            assert check['stableExact'] and check['outsideDiffPixels']==0 and check['logoAlphaExact'] and check['maxLogoDelta']<=2,check
+            assert check['lowerContent']>100 and check['upperContent']>100,check
             c.close()
         # Un geste au clavier pendant le fondu l'annule et restitue le contraste.
         c=b.new_context(reduced_motion='no-preference',service_workers='block');c.add_init_script(INIT);p1=c.new_page();p1.goto(url,wait_until='domcontentloaded');p1.keyboard.press('Tab');assert not p1.locator('html').evaluate("el=>el.classList.contains('home-intro')");assert p1.locator('#skip-content').evaluate('e=>e===document.activeElement');assert p1.locator('.home h1').evaluate("e=>getComputedStyle(e).maskImage==='none' && getComputedStyle(e).opacity==='1'") and p1.evaluate("getComputedStyle(document.documentElement,'::before').content==='none'");c.close()
