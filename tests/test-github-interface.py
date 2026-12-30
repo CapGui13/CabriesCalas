@@ -21,7 +21,7 @@ window.fetch=async (url,o={})=>{
 html=(root/'index.html').read_text().replace("script-src 'self';", "script-src 'self' 'unsafe-inline';").replace('<link rel="stylesheet" href="./style.css?v=0ad138a2">','<style>'+(root/'style.css').read_text()+'</style>').replace('</head>','<script>'+mock+'</script></head>')
 for name in ['model','config','github-store','store','navigation','admin']:
  source="const BCC_CONFIG={mode:'github',owner:'test-owner',repo:'test-club',branch:'main',path:'docs/data.json'};" if name=='config' else (root/(name+'.js')).read_text()
- html=html.replace(('<script src="./config.js?v=f2a6431b"></script>' if name=='config' else '<script defer src="./'+name+'.js"></script>'),'<script>'+source+'</script>')
+ html=html.replace(('<script src="./config.js?v=abe0ecbe"></script>' if name=='config' else '<script defer src="./'+name+'.js"></script>'),'<script>'+source+'</script>')
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce');page.set_default_timeout(5000);errs=[];page.on('pageerror',lambda e:errs.append(str(e)));page.on('dialog',lambda d:d.accept());page.set_content(html);page.wait_for_function("() => (!document.querySelector('#admin-open').disabled)")
  assert not page.locator('#admin-dialog').is_visible();page.locator('#admin-open').click();assert page.locator('#login-dialog').is_visible();assert page.locator('#login-label').inner_text()=='Jeton GitHub'
