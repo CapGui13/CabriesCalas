@@ -90,7 +90,7 @@ archiveDialog.addEventListener('click',e=>{if(e.target!==archiveDialog)return;co
 archiveDialog.addEventListener('animationend',e=>{if(e.target===archiveDialog&&e.animationName==='archive-slide-out'&&archiveDialog.classList.contains('archive-closing'))archiveDialog.close();});
 archiveDialog.addEventListener('close',()=>{clearTimeout(archiveCloseTimer);archiveDialog.classList.remove('archive-closing');archiveOpen.focus({preventScroll:true});});
 
-/* Les deux textes de référence restent accessibles sans JavaScript et via le lien autonome.
+/* Les documents de référence et les comptes rendus restent accessibles via le lien autonome.
    Le lecteur reprend exclusivement le texte et les quelques styles typographiques autorisés. */
 const documentDialog=by('document-dialog'),documentReader=by('document-reader'),documentArticle=by('document-modal-original'),documentStatus=by('document-status');
 let documentTrigger=null,documentLoad=null;
@@ -108,7 +108,7 @@ for(const link of document.querySelectorAll('[data-document-reader]'))link.addEv
  if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||typeof documentDialog.showModal!=='function')return;
  e.preventDefault();if(documentDialog.open)return;
  documentTrigger=link;const url=link.href;
- by('document-dialog-title').textContent=link.textContent.trim();
+ by('document-dialog-title').textContent=link.dataset.documentReader||link.textContent.trim();
  by('document-standalone').href=url;documentArticle.replaceChildren();documentArticle.hidden=true;documentStatus.textContent='Chargement du document…';
  documentDialog.showModal();documentReader.scrollTop=0;
  const controller=new AbortController();documentLoad=controller;

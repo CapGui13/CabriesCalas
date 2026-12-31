@@ -1,0 +1,15 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
+try{for(const viewport of [{width:320,height:568},{width:375,height:667},{width:1280,height:720}]){
+const p=await b.newPage({viewport});let count=0,hold=false;const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+await p.route('**/documents/ag-2025.html',async r=>{count++;if(count===1)return r.fulfill({status:503,body:'test'});if(hold){await new Promise(r=>setTimeout(r,350));return r.abort().catch(()=>{});}return r.continue()});
+await p.goto('http://127.0.0.1:18799/#club');await p.locator('#archive-open').click();
+const drawer=p.locator('#archive-dialog'),links=drawer.locator('a'),reader=p.locator('#document-dialog'),status=p.locator('#document-status'),article=p.locator('#document-modal-original');
+await links.first().click();await status.getByText('Le document n’a pas pu être chargé.',{exact:false}).waitFor();await p.locator('#document-close').click();await reader.waitFor({state:'hidden'});assert(await drawer.isVisible());assert(await links.first().evaluate(e=>e===document.activeElement));
+hold=true;await links.first().click();await status.getByText('Chargement du document…',{exact:true}).waitFor();await p.keyboard.press('Escape');await reader.waitFor({state:'hidden'});await links.nth(1).click();await article.waitFor({state:'visible'});await p.waitForTimeout(500);assert.match(await p.locator('#document-dialog-title').innerText(),/2023/);assert.equal(await status.innerText(),'');
+await p.mouse.click(1,1);await reader.waitFor({state:'hidden'});assert(await drawer.isVisible());assert(await links.nth(1).evaluate(e=>e===document.activeElement));hold=false;
+await links.first().click();await article.waitFor({state:'visible'});assert.match(await p.locator('#document-dialog-title').innerText(),/2025/);
+await p.locator('#document-reader').evaluate(e=>e.scrollTop=e.scrollHeight);assert(await p.locator('#document-reader').evaluate(e=>e.scrollTop>0));assert(await p.locator('#document-close').isVisible());if(viewport.width===1280)await p.screenshot({path:'archive-reader-final.png'});
+await p.locator('#document-close').click();await reader.waitFor({state:'hidden'});let n=count;await links.first().click();await article.waitFor({state:'visible'});assert.equal(count,n);assert.equal(await p.locator('#document-reader').evaluate(e=>e.scrollTop),0);await p.keyboard.press('Escape');await reader.waitFor({state:'hidden'});assert(await drawer.isVisible());
+await p.keyboard.press('Escape');await drawer.waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>document.activeElement.id),'archive-open');assert.equal(p.context().pages().length,1);assert.deepEqual(errors,[]);await p.close();
+}console.log('3 formats animés : erreur réseau, fermeture rapide, cache, retour à la liste et fermeture par clic extérieur/Escape.');}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
