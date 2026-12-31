@@ -426,3 +426,52 @@
 .home .tile .home-special-dates{display:grid;gap:3px;max-width:100%;margin-right:18px;line-height:1.28}
 .home-special-dates>span{display:block;min-width:0;overflow-wrap:normal}
 @media(max-width:700px){.home .tile .home-special-dates{margin-right:0;gap:2px;line-height:1.25}}
+
+/* Derniers réglages : coordonnées sur une ligne, notes discrètes. */
+.home-contact-links{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:clamp(12px,2vw,24px);row-gap:2px;min-width:0}
+.home-contact-links .contactvalue{min-width:0;max-width:100%;text-align:right}
+.home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-style:italic;font-size:clamp(12px,.94vw,14px);line-height:1.35}
+.home .hero .home-contact .note{margin-bottom:clamp(5px,.9vh,10px)}
+@media(max-width:700px){.home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-size:.875em}}
+@media(max-width:360px){.home-contact-links{justify-content:flex-start}.home-contact-links .contactvalue{text-align:left}}
+
+/* Le séparateur et l'heure occupent toujours la même colonne. */
+.home .tile .home-special-dates{grid-template-columns:max-content max-content max-content minmax(0,1fr);column-gap:.38em}
+.home-special-dates>.special-date-row{display:grid;grid-column:1/-1;grid-template-columns:7.3em max-content max-content minmax(0,1fr);column-gap:.38em;align-items:baseline}
+@supports(grid-template-columns:subgrid){.home-special-dates>.special-date-row{grid-template-columns:subgrid}}
+.special-date,.special-time{white-space:nowrap}.special-label{min-width:0;overflow-wrap:anywhere}.special-more{grid-column:1/-1}
+@media(max-width:380px){.home .tile .home-special-dates{column-gap:.24em;grid-template-columns:max-content max-content max-content minmax(0,1fr)}.home-special-dates>.special-date-row{column-gap:.24em}.special-label{overflow-wrap:normal}}
+
+/* Conserver exactement l'adresse et le style de lien du club. */
+.venue-maplink{background:none;color:var(--blue)}.venue-maplink:hover{background:none;color:var(--purple)}
+
+/* Tiroir des archives : aucun changement de hauteur du contenu principal. */
+.archive-trigger{font:inherit;font-weight:650;cursor:pointer;text-align:left;background:none;border:0;padding:0;align-self:flex-start;max-width:100%;color:var(--blue)}
+.archive-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(420px,100%);height:100%;max-width:100%;max-height:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:0;border-left:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);padding:clamp(18px,4vw,32px);box-shadow:-12px 0 48px #102e4240}
+.archive-dialog[open]{animation:archive-slide-in 180ms ease-out both}
+.archive-dialog::backdrop{background:#102e4266}
+@keyframes archive-slide-in{from{transform:translateX(100%);opacity:.75}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.archive-dialog[open]{animation:none}}
+.archive-head{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.archive-head h2{color:var(--blue);font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0}
+.archive-head button{flex:none;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:6px;color:var(--blue);background:var(--cream);font:650 13px system-ui,sans-serif;cursor:pointer}
+.archive-intro{margin:18px 0 8px;color:var(--muted);font-size:14px}
+.archive-dialog ul{list-style:none;padding:0;margin:0}.archive-dialog li{border-bottom:1px solid var(--line)}
+.archive-dialog li a{display:flex;align-items:center;min-height:44px;padding:10px 0;color:var(--blue);font-weight:650;line-height:1.35}
+.archive-dialog .note{margin:18px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+@media(max-width:700px){.archive-dialog{width:min(420px,calc(100% - 24px));padding:18px}.archive-head h2{font-size:23px}}
+
+/* Garder le lien Se renseigner dans la carte de cours, y compris sur un écran de bureau plus bas. */
+@media(min-width:701px) and (min-height:501px){
+ .rich.flat[data-page=vie] .panel:first-child{padding-block:clamp(12px,1.5vh,20px);gap:clamp(6px,.9vh,10px)}
+ .rich.flat[data-page=vie] .panel:first-child .panel-part{padding-top:clamp(5px,.8vh,9px);gap:clamp(4px,.65vh,7px)}
+ .rich.flat[data-page=vie] .panel:first-child .facts>div{padding-block:clamp(4px,.65vh,7px)}
+ .rich.flat[data-page=vie] .panel:first-child .facts dt{font-size:clamp(13px,1.05vw,16px)}
+ .rich.flat[data-page=vie] .panel:first-child .facts dd{font-size:clamp(14px,1.25vw,18px)}
+}
+@media(min-width:1000px) and (min-height:501px) and (max-height:800px){
+ .rich.flat[data-page=vie] .panel:first-child{padding-block:8px;gap:4px}
+ .rich.flat[data-page=vie] .panel:first-child .panel-part{padding-top:5px;gap:4px}
+ .rich.flat[data-page=vie] .panel:first-child .facts>div{padding-block:3px}
+ .rich.flat[data-page=vie] .panel:first-child p{font-size:clamp(14px,1.15vw,16px);line-height:1.35}
+}

@@ -9,3 +9,5 @@ Préproduction, GitHub Pages.
 - Voir `LISEZ-MOI.txt`, `RECETTE-V11.md` et `TESTS.txt`.
 
 - Dernière actualisation des contenus : `RECETTE-CONTENUS-2026-12-31.md`.
+
+- Derniers ajustements : `RECETTE-AJUSTEMENTS-2026-12-31.md`.

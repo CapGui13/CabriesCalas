@@ -39,7 +39,7 @@ try:
             page=c.new_page();errors=[];failed=[];requests=[]
             page.on('request',lambda r:requests.append(r.url));page.on('pageerror',lambda e:errors.append(str(e)));page.on('response',lambda r:failed.append((r.status,r.url)) if r.url.startswith(url) and r.status>=400 else None)
             assert page.goto(url,wait_until='domcontentloaded').ok
-            assert url+'style.css?v=6313edb8' in requests and url+'config.js?v=abe0ecbe' in requests,requests
+            assert url+'style.css?v=2589378d' in requests and url+'config.js?v=abe0ecbe' in requests,requests
             assert page.locator('.home h1').is_visible();assert page.locator('.home-contact a[href^="mailto:"]').is_visible()
             assert page.locator('.home .hero').evaluate("el=>getComputedStyle(el).opacity==='1' && getComputedStyle(el).pointerEvents!=='none'")
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
