@@ -14,6 +14,15 @@ function session(req){const token=(req.headers.cookie||'').match(/(?:^|;\s*)bcc_
 function json(res,code,body,headers={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers});res.end(JSON.stringify(body));}
 async function body(req){let chunks=[],size=0;for await(const c of req){size+=c.length;if(size>1000000)throw Object.assign(Error('Requête trop volumineuse.'),{status:413});chunks.push(c);}try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw Object.assign(Error('JSON invalide.'),{status:400});}}
 const assets={'/':'index.html','/index.html':'index.html','/style.css':'style.css','/model.js':'model.js','/store.js':'store.js','/config.js':'config.js','/github-store.js':'github-store.js','/navigation.js':'navigation.js','/admin.js':'admin.js','/favicon.svg':'favicon.svg','/apple-touch-icon.png':'apple-touch-icon.png','/partage.png':'partage.png','/favicon-v3.svg':'favicon-v3.svg','/apple-touch-icon-v3.png':'apple-touch-icon-v3.png','/logo-v3.svg':'logo-v3.svg','/logo-hd.png':'logo-hd.png','/logo-comite-provence.png':'logo-comite-provence.png','/plan-trebillane.png':'plan-trebillane.png','/photo-trebillane.png':'photo-trebillane.png','/illustration-accueil-panneau.webp':'illustration-accueil-panneau.webp'};
+assets['/documents/archive.css']='documents/archive.css';
+assets['/documents/statuts-2013.html']='documents/statuts-2013.html';
+assets['/documents/reglement-interieur-2013.html']='documents/reglement-interieur-2013.html';
+assets['/documents/ag-2025.html']='documents/ag-2025.html';
+assets['/documents/ag-2023.html']='documents/ag-2023.html';
+assets['/documents/ag-2022.html']='documents/ag-2022.html';
+assets['/documents/ag-2021.html']='documents/ag-2021.html';
+assets['/documents/ag-2020.html']='documents/ag-2020.html';
+assets['/documents/ag-2019.html']='documents/ag-2019.html';
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'};
 function localConfig(){const source=fs.readFileSync(path.join(__dirname,'docs','config.js'),'utf8'),local=source.replace(/^const BCC_CONFIG = Object\.freeze\([^\n]+\);$/m,"const BCC_CONFIG=Object.freeze({mode:'local'});");if(local===source)throw Error('Configuration locale introuvable.');return Buffer.from(local);}
 const staticAssets=Object.fromEntries(Object.entries(assets).map(([url,name])=>{const bytes=name==='config.js'?localConfig():fs.readFileSync(path.join(__dirname,'docs',name)),type=mime[path.extname(name)],tag=b=>'"'+crypto.createHash('sha256').update(b).digest('hex')+'"',gzip=/^(image\/png|image\/webp)$/.test(type)?null:zlib.gzipSync(bytes);return [url,{bytes,mime:type,etag:tag(bytes),gzip,gzipTag:gzip?tag(gzip):null}];}));

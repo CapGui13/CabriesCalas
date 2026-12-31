@@ -421,3 +421,8 @@
 @media (prefers-reduced-motion: reduce), (prefers-contrast: more), (forced-colors: active) {
  html.home-intro::before {display:none!important;animation:none!important}
 }
+
+/* Tournois spéciaux : la première tuile conserve sa place et sa palette. */
+.home .tile .home-special-dates{display:grid;gap:3px;max-width:100%;margin-right:18px;line-height:1.28}
+.home-special-dates>span{display:block;min-width:0;overflow-wrap:normal}
+@media(max-width:700px){.home .tile .home-special-dates{margin-right:0;gap:2px;line-height:1.25}}

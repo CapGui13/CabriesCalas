@@ -1,0 +1,66 @@
+[
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page1046.htm",
+    "file": "statuts-2013.html",
+    "sha256_original": "120455afeb7d3198047ed7266e13024578721126fb73f16954e20515a1ef55ac",
+    "sha256_text": "99a640ec070491ec11ac1bcf5b1c36af8ce669ff40e1e45ce73702f71a88764e",
+    "paragraphs": 186,
+    "characters": 16961
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page991.htm",
+    "file": "reglement-interieur-2013.html",
+    "sha256_original": "4d935a0eaac9e3ba5b9912d28f7b76c6e5c8d322de855b62327cb8339ceda8a8",
+    "sha256_text": "7b3d60803ed6e3389e79074613ce7f7883a5cbbe8fa2aac6c3204d8a6b98202c",
+    "paragraphs": 111,
+    "characters": 8313
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page719.htm",
+    "file": "ag-2025.html",
+    "sha256_original": "9497ad06a1af64675be3e44e893dcd819cedf69354d6dcfdc09a9840f83875b7",
+    "sha256_text": "a42abe4c49181cc477d73dde896916d9f418ece2429d64751daf4485f8720bd0",
+    "paragraphs": 82,
+    "characters": 4999
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page1099.htm",
+    "file": "ag-2023.html",
+    "sha256_original": "d1130b7e8679a694e964ccb47d017868ca4d0cf5565a56befac4fbdb3519d4b5",
+    "sha256_text": "8cdde9727c45dd47227b3fe2c5b28126af99357f82f6f54205494bf45b84a5d6",
+    "paragraphs": 79,
+    "characters": 5958
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page1020.htm",
+    "file": "ag-2022.html",
+    "sha256_original": "81ac92131185898daf95927e846295c2f5e6cc0c0c3ea5f9346e6a1ccbd90bb9",
+    "sha256_text": "6753a789818cd19f6e97291081903dc802a0cdce592f282fd993f404851b234b",
+    "paragraphs": 103,
+    "characters": 5698
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page1154.htm",
+    "file": "ag-2021.html",
+    "sha256_original": "4e8d048ef8ce0b69955dea5dcce66eb0a5be1d6ba4b1ba8abbff9d5475b0a695",
+    "sha256_text": "96e1cf8f61fb0973868d034159eb0569710a692ac21b22f154fb2e039e2156ae",
+    "paragraphs": 85,
+    "characters": 4950
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page1152.htm",
+    "file": "ag-2020.html",
+    "sha256_original": "33bf62df8eb708a8388cce2385de4de35bea2c5f48a0afbc160e63833c52ecd3",
+    "sha256_text": "d8c6f0e5cd8305a7944b82e36317bbb6291a6502e969dd5c68067ed07808e6a0",
+    "paragraphs": 46,
+    "characters": 2201
+  },
+  {
+    "source": "http://www.bridge-club-cabries-calas.fr/index_fichiers/Page1141.htm",
+    "file": "ag-2019.html",
+    "sha256_original": "e21c80c88572325b5efd1607f93e2f2f0522288078e657141df41754e04518a1",
+    "sha256_text": "5a48dcfb0a1e46bd941f28648ae31c5c27bf98fa21faadb01321fde1c086e662",
+    "paragraphs": 147,
+    "characters": 6833
+  }
+]
