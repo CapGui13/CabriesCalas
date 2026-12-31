@@ -76,7 +76,16 @@ clubImageDialog.addEventListener('click',e=>{if(e.target!==clubImageDialog)retur
 
 /* Archives : un panneau latéral indépendant de la grille du club. */
 const archiveDialog=document.getElementById('archive-dialog'),archiveOpen=document.getElementById('archive-open');
-archiveOpen.addEventListener('click',()=>{if(!archiveDialog.open)archiveDialog.showModal();});
-document.getElementById('archive-close').addEventListener('click',()=>archiveDialog.close());
-archiveDialog.addEventListener('click',e=>{if(e.target!==archiveDialog)return;const r=archiveDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)archiveDialog.close();});
-archiveDialog.addEventListener('close',()=>archiveOpen.focus({preventScroll:true}));
+let archiveCloseTimer;
+function closeArchive(){
+ if(!archiveDialog.open||archiveDialog.classList.contains('archive-closing'))return;
+ if(reduce.matches){archiveDialog.close();return;}
+ archiveDialog.classList.add('archive-closing');
+ archiveCloseTimer=setTimeout(()=>archiveDialog.close(),200);
+}
+archiveOpen.addEventListener('click',()=>{if(!archiveDialog.open){clearTimeout(archiveCloseTimer);archiveDialog.classList.remove('archive-closing');archiveDialog.showModal();}});
+document.getElementById('archive-close').addEventListener('click',closeArchive);
+archiveDialog.addEventListener('cancel',e=>{e.preventDefault();closeArchive();});
+archiveDialog.addEventListener('click',e=>{if(e.target!==archiveDialog)return;const r=archiveDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeArchive();});
+archiveDialog.addEventListener('animationend',e=>{if(e.target===archiveDialog&&e.animationName==='archive-slide-out'&&archiveDialog.classList.contains('archive-closing'))archiveDialog.close();});
+archiveDialog.addEventListener('close',()=>{clearTimeout(archiveCloseTimer);archiveDialog.classList.remove('archive-closing');archiveOpen.focus({preventScroll:true});});

@@ -427,13 +427,21 @@
 .home-special-dates>span{display:block;min-width:0;overflow-wrap:normal}
 @media(max-width:700px){.home .tile .home-special-dates{margin-right:0;gap:2px;line-height:1.25}}
 
-/* Derniers réglages : coordonnées sur une ligne, notes discrètes. */
-.home-contact-links{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;column-gap:clamp(12px,2vw,24px);row-gap:2px;min-width:0}
-.home-contact-links .contactvalue{min-width:0;max-width:100%;text-align:right}
+/* Coordonnées empilées à droite, sur la ligne du titre si la largeur le permet. */
+.home-contact-links{display:flex;flex-direction:column;align-items:center;justify-self:end;min-width:0;max-width:100%;gap:3px}
+.home-contact-links .contactvalue{min-width:0;max-width:100%;text-align:center;overflow-wrap:anywhere;justify-self:auto}
 .home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-style:italic;font-size:clamp(12px,.94vw,14px);line-height:1.35}
-.home .hero .home-contact .note{margin-bottom:clamp(5px,.9vh,10px)}
+.home .hero .home-contact .note{text-align:right;margin-bottom:clamp(10px,1.8vh,19px)}
+@media(min-width:1200px) and (min-height:501px){
+ .home-contact{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:clamp(4px,.65vh,7px) 12px;align-items:start}
+ .home-contact h2{grid-column:1;grid-row:1;margin:0}
+ .home .home-contact-details{display:contents}
+ .home-contact-links{grid-column:2;grid-row:1;font-size:clamp(13px,1.25vw,18px);line-height:1.35;padding-right:clamp(0px,calc(7vw - 91px),42px)}
+ .home-contact-details>p,.home-contact-details>.maplink{grid-column:1/-1;font-size:clamp(13px,1.25vw,18px)}
+ .home .hero .home-contact .note{font-size:clamp(12px,.94vw,14px)}
+}
 @media(max-width:700px){.home .hero .home-contact .note,.home .hero .home-contact [data-edit=acces]{font-size:.875em}}
-@media(max-width:360px){.home-contact-links{justify-content:flex-start}.home-contact-links .contactvalue{text-align:left}}
+@media(max-width:360px){.home-contact-links{max-width:100%}}
 
 /* Le séparateur et l'heure occupent toujours la même colonne. */
 .home .tile .home-special-dates{grid-template-columns:max-content max-content max-content minmax(0,1fr);column-gap:.38em}
@@ -451,7 +459,11 @@
 .archive-dialog[open]{animation:archive-slide-in 180ms ease-out both}
 .archive-dialog::backdrop{background:#102e4266}
 @keyframes archive-slide-in{from{transform:translateX(100%);opacity:.75}to{transform:translateX(0);opacity:1}}
-@media(prefers-reduced-motion:reduce){.archive-dialog[open]{animation:none}}
+@keyframes archive-slide-out{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:.75}}
+@keyframes archive-backdrop-out{from{background:#102e4266}to{background:#102e4200}}
+.archive-dialog[open].archive-closing{animation:archive-slide-out 180ms ease-in both;pointer-events:none}
+.archive-dialog.archive-closing::backdrop{animation:archive-backdrop-out 180ms ease-in both}
+@media(prefers-reduced-motion:reduce){.archive-dialog[open],.archive-dialog[open].archive-closing,.archive-dialog.archive-closing::backdrop{animation:none}}
 .archive-head{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
 .archive-head h2{color:var(--blue);font-size:clamp(23px,3vw,30px);line-height:1.15;margin:0}
 .archive-head button{flex:none;padding:9px 10px;min-height:44px;border:1px solid var(--line);border-radius:6px;color:var(--blue);background:var(--cream);font:650 13px system-ui,sans-serif;cursor:pointer}
