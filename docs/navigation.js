@@ -89,3 +89,43 @@ archiveDialog.addEventListener('cancel',e=>{e.preventDefault();closeArchive();})
 archiveDialog.addEventListener('click',e=>{if(e.target!==archiveDialog)return;const r=archiveDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeArchive();});
 archiveDialog.addEventListener('animationend',e=>{if(e.target===archiveDialog&&e.animationName==='archive-slide-out'&&archiveDialog.classList.contains('archive-closing'))archiveDialog.close();});
 archiveDialog.addEventListener('close',()=>{clearTimeout(archiveCloseTimer);archiveDialog.classList.remove('archive-closing');archiveOpen.focus({preventScroll:true});});
+
+/* Les deux textes de référence restent accessibles sans JavaScript et via le lien autonome.
+   Le lecteur reprend exclusivement le texte et les quelques styles typographiques autorisés. */
+const documentDialog=by('document-dialog'),documentReader=by('document-reader'),documentArticle=by('document-modal-original'),documentStatus=by('document-status');
+let documentTrigger=null,documentLoad=null;
+const documentCache=new Map(),documentTags=new Set(['P','SPAN','BR','SUP','SUB','B','STRONG','I','EM']);
+function copyDocumentNode(source){
+ if(source.nodeType===Node.TEXT_NODE)return document.createTextNode(source.textContent);
+ if(source.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
+ if(!documentTags.has(source.tagName))throw Error('Structure du document inattendue.');
+ const node=document.createElement(source.tagName);
+ for(const [prop,allowed] of [['fontWeight',['bold']],['fontStyle',['italic']],['textDecoration',['underline']],['textAlign',['center']]])if(allowed.includes(source.style[prop]))node.style[prop]=source.style[prop];
+ for(const child of source.childNodes)node.append(copyDocumentNode(child));
+ return node;
+}
+for(const link of document.querySelectorAll('[data-document-reader]'))link.addEventListener('click',async e=>{
+ if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||typeof documentDialog.showModal!=='function')return;
+ e.preventDefault();if(documentDialog.open)return;
+ documentTrigger=link;const url=link.href;
+ by('document-dialog-title').textContent=link.textContent.trim();
+ by('document-standalone').href=url;documentArticle.replaceChildren();documentArticle.hidden=true;documentStatus.textContent='Chargement du document…';
+ documentDialog.showModal();documentReader.scrollTop=0;
+ const controller=new AbortController();documentLoad=controller;
+ try{
+  let original=documentCache.get(url);
+  if(!original){
+   const response=await fetch(url,{signal:controller.signal,credentials:'same-origin'});
+   if(!response.ok)throw Error('Document indisponible.');
+   const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),source=parsed.querySelector('#document-original');
+   if(!source||!source.querySelector('p'))throw Error('Document indisponible.');
+   original=document.createDocumentFragment();for(const child of source.childNodes)original.append(copyDocumentNode(child));
+   documentCache.set(url,original);
+  }
+  if(documentLoad!==controller||!documentDialog.open)return;
+  documentArticle.replaceChildren(original.cloneNode(true));documentArticle.hidden=false;documentStatus.textContent='';documentReader.scrollTop=0;
+ }catch(error){if(documentLoad===controller&&documentDialog.open)documentStatus.textContent='Le document n’a pas pu être chargé. Utilisez le lien ci-dessous pour l’ouvrir.';}
+});
+by('document-close').addEventListener('click',()=>documentDialog.close());
+documentDialog.addEventListener('click',e=>{if(e.target!==documentDialog)return;const r=documentDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)documentDialog.close();});
+documentDialog.addEventListener('close',()=>{documentLoad?.abort();documentLoad=null;documentArticle.replaceChildren();documentArticle.hidden=true;documentTrigger?.focus({preventScroll:true});});

@@ -17,3 +17,7 @@ L'aperçu privé est en lecture seule ; la publication GitHub Pages reste soumis
 Coordonnées verticales centrées dans la colonne de droite, note alignée à droite, espace avant l’adresse. Tiroir : glissement inverse lors de la fermeture via bouton, Échap ou fond ; animation désactivée en mouvement réduit. Deux descriptions des cours modifiées mot pour mot suivant validation ; les anciens textes par défaut migrent sans écraser une personnalisation.
 
 Recettes : 270 contrôles mise en page/interaction sur neuf tailles, 71 cours/modèle, 187 configurations interface, 15 fermetures animées sur cinq tailles. Aucun changement de contenu des archives, des liens, horaires, calendrier ni tarifs.
+
+## Dernier ajustement et publication validée
+Statuts et règlement intérieur ouverts dans un lecteur modal défilant, textes intégraux comparés aux empreintes des documents autonomes. Fermeture par bouton, clic extérieur ou Échap ; lien autonome de secours, retour du focus, chargement annulable et cache en mémoire. Aucun changement de texte source. Les six comptes rendus gardent leur fonctionnement.
+324 contrôles documentaires (48 ouvertures, dont 12 modales), trois tailles pour les incidents de chargement, 270 contrôles interface, 71 cours, 187 configurations.
